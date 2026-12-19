@@ -1,0 +1,6 @@
+# LF em tudo, igual no Windows, no Linux e no CI: evita diffs só de fim de linha.
+* text=auto eol=lf
+
+*.ico binary
+*.png binary
+*.woff2 binary

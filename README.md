@@ -21,7 +21,6 @@ Interface web da [TaskHub API — Java Edition](https://github.com/andre-santos-
 Pré-requisitos: Node.js 22+ e a API rodando em `http://localhost:8080` (veja o README da API).
 
 ```bash
-cd frontend
 npm install
 npm start          # http://localhost:4200
 ```
