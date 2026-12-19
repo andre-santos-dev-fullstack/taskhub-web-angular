@@ -1,0 +1,71 @@
+@let item = current();
+
+<a class="back-link" routerLink="/projects">
+  <svg [lucideIcon]="icons.back" [size]="16"></svg>
+  Projetos
+</a>
+
+<app-page-header [heading]="item.name">
+  <a class="btn btn-outline-secondary" [routerLink]="['edit']">
+    <svg class="me-1" [lucideIcon]="icons.edit" [size]="16"></svg>
+    Editar
+  </a>
+  <button
+    appButton
+    type="button"
+    class="btn btn-outline-secondary"
+    [loading]="busy()"
+    (click)="toggleArchived()"
+  >
+    @if (!busy()) {
+      <svg
+        class="me-1"
+        [lucideIcon]="item.status === 'ACTIVE' ? icons.archive : icons.unarchive"
+        [size]="16"
+      ></svg>
+    }
+    {{ item.status === 'ACTIVE' ? 'Arquivar' : 'Reativar' }}
+  </button>
+  <button type="button" class="btn btn-outline-danger" (click)="delete()">
+    <svg class="me-1" [lucideIcon]="icons.delete" [size]="16"></svg>
+    Excluir
+  </button>
+</app-page-header>
+
+@if (item.status === 'ARCHIVED') {
+  <div class="alert alert-secondary d-flex align-items-start gap-2" role="status">
+    <svg class="flex-shrink-0 mt-1" [lucideIcon]="icons.archive" [size]="16"></svg>
+    <span
+      >Projeto arquivado: continua visível, mas não recebe novas tarefas até ser reativado.</span
+    >
+  </div>
+}
+
+<div class="card">
+  <div class="card-body">
+    <dl class="details">
+      <div>
+        <dt>Status</dt>
+        <dd><app-status-badge [value]="item.status" /></dd>
+      </div>
+      <div>
+        <dt>Criado em</dt>
+        <dd class="tnum">{{ item.createdAt | date: "dd/MM/yyyy 'às' HH:mm" }}</dd>
+      </div>
+      <div>
+        <dt>Atualizado em</dt>
+        <dd class="tnum">{{ item.updatedAt | date: "dd/MM/yyyy 'às' HH:mm" }}</dd>
+      </div>
+      <div class="full">
+        <dt>Descrição</dt>
+        <dd class="description">
+          @if (item.description) {
+            {{ item.description }}
+          } @else {
+            <span class="text-body-secondary">Sem descrição.</span>
+          }
+        </dd>
+      </div>
+    </dl>
+  </div>
+</div>

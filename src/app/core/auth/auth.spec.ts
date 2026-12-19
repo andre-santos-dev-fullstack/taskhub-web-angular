@@ -109,12 +109,11 @@ describe('Autenticação', () => {
       await router.navigateByUrl('/projects');
       const info = vi.spyOn(toast, 'info');
 
-      TestBed.inject(HttpClient)
-        .get(API_ENDPOINTS.projects.collection)
-        .subscribe({ error: () => undefined });
-      http
-        .expectOne(API_ENDPOINTS.projects.collection)
-        .flush(null, { status: 401, statusText: 'Unauthorized' });
+      // A própria tela de projetos já pediu a lista: é essa chamada que a API recusa.
+      const list = await vi.waitFor(() =>
+        http.expectOne((request) => request.url === API_ENDPOINTS.projects.collection),
+      );
+      list.flush(null, { status: 401, statusText: 'Unauthorized' });
 
       expect(state.isAuthenticated()).toBe(false);
       expect(sessionStorage.getItem('taskhub.session')).toBeNull();

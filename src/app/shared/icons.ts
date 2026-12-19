@@ -1,6 +1,9 @@
 import { LucideIconData } from '@lucide/angular';
 import {
   AlarmClock,
+  Archive,
+  ArchiveRestore,
+  ArrowLeft,
   ArrowRight,
   CalendarClock,
   Check,
@@ -23,7 +26,11 @@ import {
   ListTodo,
   LogOut,
   Menu,
+  Pencil,
+  Plus,
   RotateCw,
+  Search,
+  Trash2,
   UserRound,
   X,
 } from 'lucide';
@@ -67,6 +74,14 @@ export const ICONS = {
   dueDate: icon('calendar-clock', CalendarClock),
   arrowRight: icon('arrow-right', ArrowRight),
   retry: icon('rotate-cw', RotateCw),
+  add: icon('plus', Plus),
+  edit: icon('pencil', Pencil),
+  delete: icon('trash-2', Trash2),
+  view: icon('eye', Eye),
+  search: icon('search', Search),
+  archive: icon('archive', Archive),
+  unarchive: icon('archive-restore', ArchiveRestore),
+  back: icon('arrow-left', ArrowLeft),
 } as const;
 
 export type AppIcon = LucideIconData;

@@ -3,8 +3,8 @@
 Interface web da [TaskHub API — Java Edition](https://github.com/andre-santos-dev-fullstack/andre-santos-dev-fullstack-taskhub-api-java), construída com **Angular 22**,
 **TypeScript** e **Bootstrap 5**.
 
-> **Status:** Etapas 0 a 3 concluídas (estrutura, identidade visual, layout, autenticação JWT e
-> dashboard, integrados à API). Projetos, tarefas e perfil ainda mostram uma página provisória.
+> **Status:** Etapas 0 a 4 concluídas (estrutura, identidade visual, layout, autenticação JWT,
+> dashboard e projetos, integrados à API). Tarefas e perfil ainda mostram uma página provisória.
 
 ## Stack
 
@@ -68,7 +68,7 @@ src/
     │   └── services/      Serviços de aplicação (ex.: estratégia de título da aba)
     ├── layout/          Casca das telas: main-layout (sidebar, topbar, menu do usuário) e auth-layout
     ├── shared/
-    │   ├── components/  Logo, botão, breadcrumb, cabeçalho de página, estado vazio, toast, 404
+    │   ├── components/  Botão, modal, confirmação, paginação, badge, toast, estados vazio e carregando…
     │   ├── forms/       Validadores, mensagens de erro, erros da API nos campos, campo de senha
     │   └── icons.ts     Registro dos ícones usados
     ├── features/        Uma pasta por funcionalidade, cada uma com suas rotas (lazy loading)
@@ -83,6 +83,23 @@ Documentação complementar:
 - [docs/api-contracts.md](docs/api-contracts.md): endpoints, regras e limitações da API;
 - [docs/authentication.md](docs/authentication.md): fluxo de autenticação, erros e os riscos de
   guardar o token no navegador.
+
+## Telas
+
+| Rota | Tela |
+|---|---|
+| `/auth/login`, `/auth/register` | Login e cadastro |
+| `/dashboard` | Indicadores e itens recentes |
+| `/projects` | Lista com busca, filtro de status, ordenação e paginação (estado na URL) |
+| `/projects/new`, `/projects/:id/edit` | Criação e edição |
+| `/projects/:id` | Detalhe, arquivar/reativar e excluir |
+
+## Tamanho do pacote
+
+O pacote inicial tem cerca de 500 kB (110 kB comprimido). Quase tudo é o próprio framework:
+Angular, Router e RxJS somam ~385 kB, e o código da aplicação no pacote inicial, ~15 kB. Layouts,
+telas e o diálogo de confirmação carregam sob demanda. Por isso o aviso de orçamento do
+`angular.json` está em 600 kB (o padrão da CLI é 500 kB); o limite de erro continua em 1 MB.
 
 ## Identidade visual
 

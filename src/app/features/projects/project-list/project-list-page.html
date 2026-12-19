@@ -1,0 +1,157 @@
+<app-page-header heading="Projetos" subtitle="Organize suas tarefas por projeto.">
+  <a class="btn btn-primary" routerLink="new">
+    <svg class="me-1" [lucideIcon]="icons.add" [size]="16"></svg>
+    Novo projeto
+  </a>
+</app-page-header>
+
+<div class="card">
+  <div class="filters card-header" role="search">
+    <div class="search">
+      <label class="visually-hidden" for="project-search">Buscar projetos pelo nome</label>
+      <svg class="search-icon" [lucideIcon]="icons.search" [size]="16"></svg>
+      <input
+        id="project-search"
+        class="form-control"
+        type="search"
+        placeholder="Buscar pelo nome…"
+        autocomplete="off"
+        [value]="searchText()"
+        (input)="onSearchInput($any($event.target).value)"
+      />
+    </div>
+
+    <div class="selects">
+      <label class="visually-hidden" for="project-status">Filtrar por status</label>
+      <select
+        id="project-status"
+        class="form-select"
+        (change)="onStatusChange($any($event.target).value)"
+      >
+        <option value="" [selected]="currentStatus() === null">Todos os status</option>
+        @for (option of statusOptions; track option.value) {
+          <option [value]="option.value" [selected]="option.value === currentStatus()">
+            {{ option.label }}
+          </option>
+        }
+      </select>
+
+      <label class="visually-hidden" for="project-sort">Ordenar por</label>
+      <select
+        id="project-sort"
+        class="form-select"
+        (change)="onSortChange($any($event.target).value)"
+      >
+        @for (option of sortOptions; track option.value) {
+          <option [value]="option.value" [selected]="option.value === currentSort()">
+            {{ option.label }}
+          </option>
+        }
+      </select>
+    </div>
+  </div>
+
+  @if (errorMessage(); as message) {
+    <app-empty-state
+      [icon]="icons.alert"
+      heading="Não foi possível carregar os projetos"
+      [message]="message"
+    >
+      <button appButton type="button" class="btn btn-primary" (click)="projects.reload()">
+        Tentar novamente
+      </button>
+    </app-empty-state>
+  } @else if (projects.hasValue()) {
+    @let result = projects.value();
+
+    @if (result.items.length === 0) {
+      @if (hasFilters()) {
+        <app-empty-state
+          [icon]="icons.search"
+          heading="Nenhum projeto encontrado"
+          message="Nenhum projeto corresponde aos filtros aplicados."
+        >
+          <button type="button" class="btn btn-outline-secondary" (click)="clearFilters()">
+            Limpar filtros
+          </button>
+        </app-empty-state>
+      } @else {
+        <app-empty-state
+          [icon]="icons.projects"
+          heading="Nenhum projeto ainda"
+          message="Crie o primeiro projeto para começar a organizar suas tarefas."
+        >
+          <a class="btn btn-primary" routerLink="new">Criar projeto</a>
+        </app-empty-state>
+      }
+    } @else {
+      <div class="table-responsive" [class.is-refreshing]="projects.isLoading()">
+        <table class="table table-hover">
+          <caption class="visually-hidden">
+            Projetos
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Nome</th>
+              <th scope="col">Status</th>
+              <th scope="col" class="d-none d-md-table-cell">Criado em</th>
+              <th scope="col" class="d-none d-lg-table-cell">Atualizado em</th>
+              <th scope="col" class="text-end"><span class="visually-hidden">Ações</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (project of result.items; track project.id) {
+              <tr>
+                <td class="name-cell">
+                  <a class="project-name" [routerLink]="project.id">{{ project.name }}</a>
+                  @if (project.description) {
+                    <span class="project-description">{{ project.description }}</span>
+                  }
+                </td>
+                <td><app-status-badge [value]="project.status" /></td>
+                <td class="d-none d-md-table-cell tnum">
+                  {{ project.createdAt | date: 'dd/MM/yyyy' }}
+                </td>
+                <td class="d-none d-lg-table-cell tnum">
+                  {{ project.updatedAt | date: 'dd/MM/yyyy HH:mm' }}
+                </td>
+                <td class="actions-cell">
+                  <a
+                    class="icon-action"
+                    [routerLink]="[project.id, 'edit']"
+                    [attr.aria-label]="'Editar ' + project.name"
+                    title="Editar"
+                  >
+                    <svg [lucideIcon]="icons.edit" [size]="16"></svg>
+                  </a>
+                  <button
+                    type="button"
+                    class="icon-action is-danger"
+                    [attr.aria-label]="'Excluir ' + project.name"
+                    title="Excluir"
+                    (click)="delete(project)"
+                  >
+                    <svg [lucideIcon]="icons.delete" [size]="16"></svg>
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card-footer">
+        <app-pagination
+          label="Páginas de projetos"
+          [page]="result.page"
+          [size]="result.size"
+          [totalItems]="result.totalItems"
+          [totalPages]="result.totalPages"
+          (pageChange)="goToPage($event)"
+        />
+      </div>
+    }
+  } @else {
+    <app-loading label="Carregando projetos…" />
+  }
+</div>

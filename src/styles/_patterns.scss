@@ -28,6 +28,12 @@
   }
 }
 
+// A rolagem do .table-responsive é só horizontal: sem isto, o 1px da borda da última linha liga
+// também uma barra vertical (overflow-x: auto força overflow-y: auto).
+.table-responsive {
+  overflow-y: hidden;
+}
+
 // Badges suaves (fundo translúcido + texto na cor cheia), usados em status e prioridade.
 // Todo tom passa de 4,5:1 (AA) sobre o próprio fundo translúcido. O coral usa o tom escuro
 // ($color-primary-hover): o cheio daria só 4,25:1.
@@ -68,6 +74,55 @@ $soft-tones: (
 // Espaço para o botão de mostrar/ocultar senha (PasswordToggle), sobreposto ao campo.
 app-password-toggle .form-control {
   padding-right: 2.75rem;
+}
+
+// Botão só de ícone nas linhas das listagens (editar, excluir). O nome da ação vai em aria-label.
+.icon-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: $radius;
+  background: transparent;
+  color: $color-text-muted;
+  vertical-align: middle;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+
+  &:hover {
+    background-color: $color-surface-muted;
+    color: $color-text;
+  }
+
+  &.is-danger:hover {
+    background-color: rgba($color-danger, 0.08);
+    color: $color-danger;
+  }
+}
+
+// Formulários de cadastro e edição: largura de leitura confortável, alinhados à esquerda.
+.form-card {
+  max-width: 48rem;
+}
+
+// Link "voltar" acima do cabeçalho das telas de detalhe e formulário.
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1;
+  margin-bottom: $space-3;
+  color: $color-text-muted;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+
+  &:hover {
+    color: $color-text;
+    text-decoration: none;
+  }
 }
 
 // Números alinhados em colunas e indicadores.
