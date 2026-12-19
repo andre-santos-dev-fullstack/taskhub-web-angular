@@ -1,60 +1,3 @@
-@use 'mixins' as mx;
-
-.filters {
-  display: flex;
-  flex-direction: column;
-  gap: var(--th-space-3);
-  padding: var(--th-space-4) var(--th-space-5);
-  font-weight: normal;
-
-  @include mx.media-up(md) {
-    flex-direction: row;
-    align-items: center;
-  }
-}
-
-.search {
-  position: relative;
-  flex: 1;
-
-  .form-control {
-    padding-left: 2.25rem;
-  }
-}
-
-.search-icon {
-  position: absolute;
-  top: 50%;
-  left: var(--th-space-3);
-  color: var(--th-color-text-muted);
-  transform: translateY(-50%);
-  pointer-events: none;
-}
-
-.selects {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--th-space-3);
-
-  @include mx.media-up(md) {
-    display: flex;
-
-    .form-select {
-      width: auto;
-    }
-  }
-}
-
-// Recarregando com dados na tela (troca de página ou filtro): esmaece em vez de piscar vazio.
-.is-refreshing {
-  opacity: 0.55;
-  transition: opacity 0.15s ease;
-}
-
-.name-cell {
-  max-width: 28rem;
-}
-
 .project-name {
   display: block;
   color: var(--th-color-text);
@@ -68,14 +11,4 @@
   font-size: var(--th-font-size-sm);
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.actions-cell {
-  text-align: right;
-  white-space: nowrap;
-}
-
-.card-footer {
-  padding: var(--th-space-3) var(--th-space-5);
-  background-color: var(--th-color-surface);
 }

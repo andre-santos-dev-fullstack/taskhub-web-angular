@@ -34,6 +34,73 @@
   overflow-y: hidden;
 }
 
+// Barra de filtros das listagens (projetos, tarefas): busca com ícone e seletores. No celular
+// empilha; a partir de `md`, fica em linha.
+.list-filters {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+  padding: $space-4 $space-5;
+  font-weight: $font-weight-normal;
+
+  @include media-breakpoint-up(md) {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .filter-project {
+    @include media-breakpoint-up(md) {
+      flex: 0 1 16rem;
+    }
+  }
+
+  .filter-search {
+    position: relative;
+    flex: 1 1 14rem;
+
+    .form-control {
+      padding-left: 2.25rem;
+    }
+  }
+
+  .filter-search-icon {
+    position: absolute;
+    top: 50%;
+    left: $space-3;
+    color: $color-text-muted;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  .filter-selects {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: $space-3;
+
+    @include media-breakpoint-up(md) {
+      display: flex;
+
+      .form-select {
+        width: auto;
+      }
+    }
+  }
+}
+
+// Células das tabelas de listagem (DataTable): coluna principal com largura contida e coluna
+// de ações alinhada à direita, sem quebrar os botões.
+.table {
+  .cell-main {
+    max-width: 28rem;
+  }
+
+  .cell-actions {
+    text-align: right;
+    white-space: nowrap;
+  }
+}
+
 // Badges suaves (fundo translúcido + texto na cor cheia), usados em status e prioridade.
 // Todo tom passa de 4,5:1 (AA) sobre o próprio fundo translúcido. O coral usa o tom escuro
 // ($color-primary-hover): o cheio daria só 4,25:1.

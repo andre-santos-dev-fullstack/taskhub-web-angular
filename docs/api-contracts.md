@@ -38,6 +38,10 @@ Prefixo: `/api/v1`. Datas são `Instant` (ISO-8601 em UTC). Ids são UUID.
   não recebe tarefas novas (409).
 - **Tarefa** nasce `TODO`; prioridade padrão `MEDIUM`. Prazo no passado → 400. Tarefa encerrada
   (`DONE`/`CANCELLED`) não aceita `PUT` nem troca de prioridade (409).
+- **Prazo** é um instante; o formulário trabalha com o dia e envia o fim dele no fuso do usuário
+  (prazo "hoje" vale até 23:59). A API só valida prazo **novo**: no `PUT`, o mesmo instante de
+  antes é aceito mesmo vencido. Por isso a edição reenvia o instante original quando o dia não
+  muda; recalcular o fim do dia contaria como prazo novo e seria recusado numa tarefa atrasada.
 - **Transições de status**: TODO → IN_PROGRESS, CANCELLED · IN_PROGRESS → TODO, DONE, CANCELLED ·
   DONE → IN_PROGRESS · CANCELLED → TODO. Fora disso → 409.
 - **`urgencyScore`** é calculado pela API a cada leitura; o frontend só exibe.

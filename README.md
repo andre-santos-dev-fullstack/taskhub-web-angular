@@ -3,8 +3,8 @@
 Interface web da [TaskHub API — Java Edition](https://github.com/andre-santos-dev-fullstack/andre-santos-dev-fullstack-taskhub-api-java), construída com **Angular 22**,
 **TypeScript** e **Bootstrap 5**.
 
-> **Status:** Etapas 0 a 4 concluídas (estrutura, identidade visual, layout, autenticação JWT,
-> dashboard e projetos, integrados à API). Tarefas e perfil ainda mostram uma página provisória.
+> **Status:** Etapas 0 a 5 concluídas (estrutura, identidade visual, layout, autenticação JWT,
+> dashboard, projetos e tarefas, integrados à API). O perfil ainda mostra uma página provisória.
 
 ## Stack
 
@@ -92,7 +92,9 @@ Documentação complementar:
 | `/dashboard` | Indicadores e itens recentes |
 | `/projects` | Lista com busca, filtro de status, ordenação e paginação (estado na URL) |
 | `/projects/new`, `/projects/:id/edit` | Criação e edição |
-| `/projects/:id` | Detalhe, arquivar/reativar e excluir |
+| `/projects/:id` | Detalhe, arquivar/reativar, excluir e atalho para as tarefas |
+| `/tasks?project=` | Tarefas do projeto: busca, filtros de status e prioridade, ordenação, paginação; status e prioridade mudam na linha |
+| `/tasks/new`, `/tasks/:projectId/:taskId/edit` | Criação e edição (título, descrição, prazo; prioridade na criação) |
 
 ## Tamanho do pacote
 
@@ -121,7 +123,7 @@ Componentes não escrevem cor literal. Os pares de cor foram medidos contra o WC
 | Perigo | carmim `#BE123C` | exclusão; distinto do coral da ação principal |
 
 **Layout.** Sidebar branca, no mesmo desenho do TaskHub Vue (item ativo em coral suave, com barra
-coral à esquerda). Fixa a partir de 992 px; abaixo disso vira painel deslizante (fecha ao navegar,
+coral à esquerda), com Dashboard, Projetos e Tarefas; o perfil fica no menu do usuário, na topbar. Fixa a partir de 992 px; abaixo disso vira painel deslizante (fecha ao navegar,
 com Esc ou tocando fora). Topbar com trilha de navegação gerada do `title` das rotas. Login e
 cadastro usam um layout próprio, com painel da marca no desktop.
 

@@ -1,4 +1,4 @@
-import { Project, Task, TaskStatus } from '../../core/models';
+import { isOverdue, Project, Task, TaskStatus } from '../../core/models';
 
 /** Tarefa acompanhada do nome do projeto, para exibir fora da tela do projeto. */
 export interface TaskWithProject extends Task {
@@ -29,13 +29,6 @@ export interface RecentTask extends TaskWithProject {
 export const RECENT_LIMIT = 5;
 
 const OPEN_STATUSES: readonly TaskStatus[] = ['TODO', 'IN_PROGRESS'];
-
-/** Tarefa ainda no fluxo de trabalho cujo prazo já passou. */
-export function isOverdue(task: Pick<Task, 'status' | 'dueDate'>, now: number): boolean {
-  return (
-    OPEN_STATUSES.includes(task.status) && task.dueDate !== null && Date.parse(task.dueDate) < now
-  );
-}
 
 const byCreatedAtDesc = (a: { createdAt: string }, b: { createdAt: string }) =>
   Date.parse(b.createdAt) - Date.parse(a.createdAt);

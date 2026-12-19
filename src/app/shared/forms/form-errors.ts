@@ -33,6 +33,9 @@ export function validationMessage(errors: ValidationErrors | null): string | nul
       ? `A senha passa de ${USER_LIMITS.passwordMaxLength} bytes; acentos ocupam mais de um.`
       : 'A senha não atende aos requisitos abaixo.';
   }
+  if (errors['pastDate']) {
+    return 'O prazo não pode estar no passado.';
+  }
   if (errors['mismatch']) {
     return 'As senhas não conferem.';
   }

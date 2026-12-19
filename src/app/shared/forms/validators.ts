@@ -1,5 +1,6 @@
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { USER_LIMITS } from '../../core/models';
+import { todayInputValue } from '../utils/dates';
 
 /** Uma regra de composição de senha, com o texto mostrado no checklist do cadastro. */
 export interface PasswordRule {
@@ -73,5 +74,22 @@ export function matchField(source: string, confirmation: string): ValidatorFn {
     // validadores, então não há laço.
     confirmationControl.setErrors(Object.keys(errors).length > 0 ? errors : null);
     return null;
+  };
+}
+
+/**
+ * Prazo (`aaaa-mm-dd`) não pode ser anterior a hoje, como na API. Hoje é aceito: o prazo vale
+ * até o fim do dia (veja `endOfLocalDay`).
+ *
+ * @param keep valor que continua aceito mesmo no passado: na edição, o prazo que a tarefa já
+ *             tem. A API só valida um prazo novo; manter o atual é permitido.
+ */
+export function notBeforeToday(keep = ''): ValidatorFn {
+  return (control: AbstractControl): ValidationErrors | null => {
+    const value: unknown = control.value;
+    // Datas no formato aaaa-mm-dd comparam corretamente como texto.
+    return typeof value === 'string' && value !== '' && value !== keep && value < todayInputValue()
+      ? { pastDate: true }
+      : null;
   };
 }

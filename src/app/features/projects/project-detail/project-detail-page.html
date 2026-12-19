@@ -6,6 +6,10 @@
 </a>
 
 <app-page-header [heading]="item.name">
+  <a class="btn btn-primary" routerLink="/tasks" [queryParams]="{ project: item.id }">
+    <svg class="me-1" [lucideIcon]="icons.tasks" [size]="16"></svg>
+    Ver tarefas
+  </a>
   <a class="btn btn-outline-secondary" [routerLink]="['edit']">
     <svg class="me-1" [lucideIcon]="icons.edit" [size]="16"></svg>
     Editar

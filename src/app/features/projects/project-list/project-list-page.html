@@ -6,10 +6,10 @@
 </app-page-header>
 
 <div class="card">
-  <div class="filters card-header" role="search">
-    <div class="search">
+  <div class="list-filters card-header" role="search">
+    <div class="filter-search">
       <label class="visually-hidden" for="project-search">Buscar projetos pelo nome</label>
-      <svg class="search-icon" [lucideIcon]="icons.search" [size]="16"></svg>
+      <svg class="filter-search-icon" [lucideIcon]="icons.search" [size]="16"></svg>
       <input
         id="project-search"
         class="form-control"
@@ -21,7 +21,7 @@
       />
     </div>
 
-    <div class="selects">
+    <div class="filter-selects">
       <label class="visually-hidden" for="project-status">Filtrar por status</label>
       <select
         id="project-status"
@@ -85,71 +85,69 @@
         </app-empty-state>
       }
     } @else {
-      <div class="table-responsive" [class.is-refreshing]="projects.isLoading()">
-        <table class="table table-hover">
-          <caption class="visually-hidden">
-            Projetos
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">Nome</th>
-              <th scope="col">Status</th>
-              <th scope="col" class="d-none d-md-table-cell">Criado em</th>
-              <th scope="col" class="d-none d-lg-table-cell">Atualizado em</th>
-              <th scope="col" class="text-end"><span class="visually-hidden">Ações</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (project of result.items; track project.id) {
-              <tr>
-                <td class="name-cell">
-                  <a class="project-name" [routerLink]="project.id">{{ project.name }}</a>
-                  @if (project.description) {
-                    <span class="project-description">{{ project.description }}</span>
-                  }
-                </td>
-                <td><app-status-badge [value]="project.status" /></td>
-                <td class="d-none d-md-table-cell tnum">
-                  {{ project.createdAt | date: 'dd/MM/yyyy' }}
-                </td>
-                <td class="d-none d-lg-table-cell tnum">
-                  {{ project.updatedAt | date: 'dd/MM/yyyy HH:mm' }}
-                </td>
-                <td class="actions-cell">
-                  <a
-                    class="icon-action"
-                    [routerLink]="[project.id, 'edit']"
-                    [attr.aria-label]="'Editar ' + project.name"
-                    title="Editar"
-                  >
-                    <svg [lucideIcon]="icons.edit" [size]="16"></svg>
-                  </a>
-                  <button
-                    type="button"
-                    class="icon-action is-danger"
-                    [attr.aria-label]="'Excluir ' + project.name"
-                    title="Excluir"
-                    (click)="delete(project)"
-                  >
-                    <svg [lucideIcon]="icons.delete" [size]="16"></svg>
-                  </button>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-
-      <div class="card-footer">
-        <app-pagination
-          label="Páginas de projetos"
-          [page]="result.page"
-          [size]="result.size"
-          [totalItems]="result.totalItems"
-          [totalPages]="result.totalPages"
-          (pageChange)="goToPage($event)"
-        />
-      </div>
+      <app-data-table
+        caption="Projetos"
+        [page]="result"
+        [trackBy]="trackById"
+        [refreshing]="projects.isLoading()"
+        (pageChange)="goToPage($event)"
+      >
+        <ng-template
+          appColumn="Nome"
+          appColumnClass="cell-main"
+          [appColumnOf]="result.items"
+          let-project
+        >
+          <a class="project-name" [routerLink]="project.id">{{ project.name }}</a>
+          @if (project.description) {
+            <span class="project-description">{{ project.description }}</span>
+          }
+        </ng-template>
+        <ng-template appColumn="Status" [appColumnOf]="result.items" let-project>
+          <app-status-badge [value]="project.status" />
+        </ng-template>
+        <ng-template
+          appColumn="Criado em"
+          appColumnClass="d-none d-md-table-cell tnum"
+          [appColumnOf]="result.items"
+          let-project
+        >
+          {{ project.createdAt | date: 'dd/MM/yyyy' }}
+        </ng-template>
+        <ng-template
+          appColumn="Atualizado em"
+          appColumnClass="d-none d-lg-table-cell tnum"
+          [appColumnOf]="result.items"
+          let-project
+        >
+          {{ project.updatedAt | date: 'dd/MM/yyyy HH:mm' }}
+        </ng-template>
+        <ng-template
+          appColumn="Ações"
+          appColumnHeaderHidden
+          appColumnClass="cell-actions"
+          [appColumnOf]="result.items"
+          let-project
+        >
+          <a
+            class="icon-action"
+            [routerLink]="[project.id, 'edit']"
+            [attr.aria-label]="'Editar ' + project.name"
+            title="Editar"
+          >
+            <svg [lucideIcon]="icons.edit" [size]="16"></svg>
+          </a>
+          <button
+            type="button"
+            class="icon-action is-danger"
+            [attr.aria-label]="'Excluir ' + project.name"
+            title="Excluir"
+            (click)="delete(project)"
+          >
+            <svg [lucideIcon]="icons.delete" [size]="16"></svg>
+          </button>
+        </ng-template>
+      </app-data-table>
     }
   } @else {
     <app-loading label="Carregando projetos…" />

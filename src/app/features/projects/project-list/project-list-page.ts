@@ -22,10 +22,11 @@ import {
 } from '../../../core/models';
 import { ProjectService } from '../../../core/services/project.service';
 import { Button } from '../../../shared/components/button/button';
+import { DataColumn } from '../../../shared/components/data-table/data-column';
+import { DataTable } from '../../../shared/components/data-table/data-table';
 import { EmptyState } from '../../../shared/components/empty-state/empty-state';
 import { Loading } from '../../../shared/components/loading/loading';
 import { PageHeader } from '../../../shared/components/page-header/page-header';
-import { Pagination } from '../../../shared/components/pagination/pagination';
 import { StatusBadge } from '../../../shared/components/status-badge/status-badge';
 import { ICONS } from '../../../shared/icons';
 import { PROJECT_STATUS } from '../../../shared/labels';
@@ -66,10 +67,11 @@ function isProjectStatus(value: string | undefined): value is ProjectStatus {
     RouterLink,
     LucideDynamicIcon,
     Button,
+    DataColumn,
+    DataTable,
     EmptyState,
     Loading,
     PageHeader,
-    Pagination,
     StatusBadge,
   ],
   templateUrl: './project-list-page.html',
@@ -89,6 +91,7 @@ export class ProjectListPage {
   readonly sort = input<string>();
 
   protected readonly icons = ICONS;
+  protected readonly trackById = (project: Project) => project.id;
   protected readonly sortOptions = SORT_OPTIONS;
   protected readonly statusOptions = Object.entries(PROJECT_STATUS).map(([value, { label }]) => ({
     value,

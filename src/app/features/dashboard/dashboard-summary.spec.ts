@@ -1,5 +1,5 @@
-import { Project, TaskStatus } from '../../core/models';
-import { isOverdue, summarize, TaskWithProject } from './dashboard-summary';
+import { isOverdue, Project, TaskStatus } from '../../core/models';
+import { summarize, TaskWithProject } from './dashboard-summary';
 
 const NOW = Date.parse('2026-12-19T12:00:00Z');
 const PAST = '2026-12-18T12:00:00Z';

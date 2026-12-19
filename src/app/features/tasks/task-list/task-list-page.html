@@ -1,0 +1,287 @@
+@let project = selectedProject();
+
+<app-page-header heading="Tarefas" subtitle="Acompanhe e atualize as tarefas de cada projeto.">
+  @if (project) {
+    @if (project.status === 'ACTIVE') {
+      <a class="btn btn-primary" routerLink="new" [queryParams]="{ project: project.id }">
+        <svg class="me-1" [lucideIcon]="icons.add" [size]="16"></svg>
+        Nova tarefa
+      </a>
+    } @else {
+      <button
+        type="button"
+        class="btn btn-primary"
+        disabled
+        title="Projeto arquivado não recebe novas tarefas"
+      >
+        <svg class="me-1" [lucideIcon]="icons.add" [size]="16"></svg>
+        Nova tarefa
+      </button>
+    }
+  }
+</app-page-header>
+
+@if (projects.hasValue() && projects.value().length === 0) {
+  <div class="card">
+    <app-empty-state
+      [icon]="icons.projects"
+      heading="Nenhum projeto ainda"
+      message="Toda tarefa pertence a um projeto. Crie um projeto para começar."
+    >
+      <a class="btn btn-primary" routerLink="/projects/new">Criar projeto</a>
+    </app-empty-state>
+  </div>
+} @else {
+  @if (project?.status === 'ARCHIVED') {
+    <div class="alert alert-secondary d-flex align-items-start gap-2" role="status">
+      <svg class="flex-shrink-0 mt-1" [lucideIcon]="icons.archive" [size]="16"></svg>
+      <span>Projeto arquivado: as tarefas continuam visíveis, mas o projeto não recebe novas.</span>
+    </div>
+  }
+
+  <div class="card">
+    <div class="list-filters card-header" role="search">
+      <div class="filter-project">
+        <label class="visually-hidden" for="task-project">Projeto</label>
+        <select
+          id="task-project"
+          class="form-select"
+          [disabled]="!projects.hasValue()"
+          (change)="onProjectChange($any($event.target).value)"
+        >
+          @for (option of projects.value() ?? []; track option.id) {
+            <option [value]="option.id" [selected]="option.id === project?.id">
+              {{ option.name }}{{ option.status === 'ARCHIVED' ? ' (arquivado)' : '' }}
+            </option>
+          }
+        </select>
+      </div>
+
+      <div class="filter-search">
+        <label class="visually-hidden" for="task-search">Buscar tarefas pelo título</label>
+        <svg class="filter-search-icon" [lucideIcon]="icons.search" [size]="16"></svg>
+        <input
+          id="task-search"
+          class="form-control"
+          type="search"
+          placeholder="Buscar pelo título…"
+          autocomplete="off"
+          [value]="searchText()"
+          (input)="onSearchInput($any($event.target).value)"
+        />
+      </div>
+
+      <div class="filter-selects">
+        <label class="visually-hidden" for="task-status-filter">Filtrar por status</label>
+        <select
+          id="task-status-filter"
+          class="form-select"
+          (change)="onFilterChange('status', $any($event.target).value)"
+        >
+          <option value="" [selected]="!currentStatus()">Todos os status</option>
+          @for (option of statusOptions; track option.value) {
+            <option [value]="option.value" [selected]="option.value === currentStatus()">
+              {{ option.label }}
+            </option>
+          }
+        </select>
+
+        <label class="visually-hidden" for="task-priority-filter">Filtrar por prioridade</label>
+        <select
+          id="task-priority-filter"
+          class="form-select"
+          (change)="onFilterChange('priority', $any($event.target).value)"
+        >
+          <option value="" [selected]="!currentPriority()">Todas as prioridades</option>
+          @for (option of priorityOptions; track option.value) {
+            <option [value]="option.value" [selected]="option.value === currentPriority()">
+              {{ option.label }}
+            </option>
+          }
+        </select>
+
+        <label class="visually-hidden" for="task-sort">Ordenar por</label>
+        <select
+          id="task-sort"
+          class="form-select"
+          (change)="onSortChange($any($event.target).value)"
+        >
+          @for (option of sortOptions; track option.value) {
+            <option [value]="option.value" [selected]="option.value === currentSort()">
+              {{ option.label }}
+            </option>
+          }
+        </select>
+      </div>
+    </div>
+
+    @if (errorMessage(); as message) {
+      <app-empty-state
+        [icon]="icons.alert"
+        heading="Não foi possível carregar as tarefas"
+        [message]="message"
+      >
+        <button
+          appButton
+          type="button"
+          class="btn btn-primary"
+          (click)="projects.reload(); tasks.reload()"
+        >
+          Tentar novamente
+        </button>
+      </app-empty-state>
+    } @else if (tasks.hasValue()) {
+      @let result = tasks.value();
+
+      @if (result.items.length === 0) {
+        @if (hasFilters()) {
+          <app-empty-state
+            [icon]="icons.search"
+            heading="Nenhuma tarefa encontrada"
+            message="Nenhuma tarefa deste projeto corresponde aos filtros aplicados."
+          >
+            <button type="button" class="btn btn-outline-secondary" (click)="clearFilters()">
+              Limpar filtros
+            </button>
+          </app-empty-state>
+        } @else {
+          <app-empty-state
+            [icon]="icons.tasks"
+            heading="Nenhuma tarefa neste projeto"
+            [message]="
+              project?.status === 'ACTIVE'
+                ? 'Crie a primeira tarefa para começar.'
+                : 'O projeto está arquivado e não recebe novas tarefas.'
+            "
+          >
+            @if (project?.status === 'ACTIVE') {
+              <a class="btn btn-primary" routerLink="new" [queryParams]="{ project: project?.id }">
+                Criar tarefa
+              </a>
+            }
+          </app-empty-state>
+        }
+      } @else {
+        <app-data-table
+          caption="Tarefas"
+          [page]="result"
+          [trackBy]="trackById"
+          [refreshing]="tasks.isLoading()"
+          (pageChange)="goToPage($event)"
+        >
+          <ng-template
+            appColumn="Tarefa"
+            appColumnClass="cell-main"
+            [appColumnOf]="result.items"
+            let-task
+          >
+            <span class="task-title" [class.is-closed]="isClosed(task)">{{ task.title }}</span>
+            @if (task.description) {
+              <span class="task-description">{{ task.description }}</span>
+            }
+          </ng-template>
+
+          <ng-template appColumn="Prioridade" [appColumnOf]="result.items" let-task>
+            <label class="visually-hidden" [for]="'priority-' + task.id">
+              Prioridade de {{ task.title }}
+            </label>
+            <select
+              class="form-select form-select-sm inline-select"
+              [id]="'priority-' + task.id"
+              [disabled]="isClosed(task) || saving().has(task.id)"
+              [title]="isClosed(task) ? 'Tarefa encerrada: a prioridade não muda mais' : ''"
+              (change)="changePriority(task, $any($event.target))"
+            >
+              @for (option of priorityOptions; track option.value) {
+                <option [value]="option.value" [selected]="option.value === task.priority">
+                  {{ option.label }}
+                </option>
+              }
+            </select>
+          </ng-template>
+
+          <ng-template appColumn="Status" [appColumnOf]="result.items" let-task>
+            <label class="visually-hidden" [for]="'status-' + task.id">
+              Status de {{ task.title }}
+            </label>
+            <select
+              class="form-select form-select-sm inline-select"
+              [id]="'status-' + task.id"
+              [disabled]="saving().has(task.id)"
+              (change)="changeStatus(task, $any($event.target))"
+            >
+              @for (status of statusChoices(task); track status) {
+                <option [value]="status" [selected]="status === task.status">
+                  {{ statusLabel(status) }}
+                </option>
+              }
+            </select>
+          </ng-template>
+
+          <ng-template
+            appColumn="Prazo"
+            appColumnClass="d-none d-md-table-cell tnum"
+            [appColumnOf]="result.items"
+            let-task
+          >
+            @if (task.dueDate) {
+              <span [class.text-danger]="isOverdue(task)" [class.fw-semibold]="isOverdue(task)">
+                {{ task.dueDate | date: 'dd/MM/yyyy' }}
+                @if (isOverdue(task)) {
+                  <span class="d-block small">Atrasada</span>
+                }
+              </span>
+            } @else {
+              <span class="text-body-secondary">Sem prazo</span>
+            }
+          </ng-template>
+
+          <ng-template
+            appColumn="Urgência"
+            appColumnClass="d-none d-lg-table-cell"
+            [appColumnOf]="result.items"
+            let-task
+          >
+            <span
+              class="urgency tnum"
+              [title]="'Calculada pela API a partir da prioridade e do prazo'"
+            >
+              {{ task.urgencyScore }}
+            </span>
+          </ng-template>
+
+          <ng-template
+            appColumn="Ações"
+            appColumnHeaderHidden
+            appColumnClass="cell-actions"
+            [appColumnOf]="result.items"
+            let-task
+          >
+            @if (!isClosed(task)) {
+              <a
+                class="icon-action"
+                [routerLink]="[task.projectId, task.id, 'edit']"
+                [attr.aria-label]="'Editar ' + task.title"
+                title="Editar"
+              >
+                <svg [lucideIcon]="icons.edit" [size]="16"></svg>
+              </a>
+            }
+            <button
+              type="button"
+              class="icon-action is-danger"
+              [disabled]="saving().has(task.id)"
+              [attr.aria-label]="'Excluir ' + task.title"
+              title="Excluir"
+              (click)="delete(task)"
+            >
+              <svg [lucideIcon]="icons.delete" [size]="16"></svg>
+            </button>
+          </ng-template>
+        </app-data-table>
+      }
+    } @else {
+      <app-loading label="Carregando tarefas…" />
+    }
+  </div>
+}

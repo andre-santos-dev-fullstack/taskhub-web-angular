@@ -64,6 +64,16 @@ export const TASK_STATUS_TRANSITIONS: Readonly<Record<TaskStatus, readonly TaskS
   CANCELLED: ['TODO'],
 };
 
+/** Concluída ou cancelada: fora do fluxo, sem edição nem troca de prioridade (`TaskStatus.isClosed`). */
+export function isClosed(status: TaskStatus): boolean {
+  return status === 'DONE' || status === 'CANCELLED';
+}
+
+/** Ainda no fluxo de trabalho e com o prazo já vencido em `now`. A API não tem esse filtro. */
+export function isOverdue(task: Pick<Task, 'status' | 'dueDate'>, now: number): boolean {
+  return !isClosed(task.status) && task.dueDate !== null && Date.parse(task.dueDate) < now;
+}
+
 /** Campos aceitos em `?sort=` na listagem de tarefas. Padrão: `createdAt,desc`. */
 export type TaskSortField = 'createdAt' | 'dueDate' | 'priority' | 'title' | 'status';
 
