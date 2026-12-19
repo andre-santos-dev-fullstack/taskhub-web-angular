@@ -1,0 +1,6 @@
+// Estilos globais.
+//
+// Bootstrap entra pelo SCSS, e não pelo CSS compilado, para que a Etapa 1 possa sobrescrever as
+// variáveis (cores, tipografia, espaçamentos) antes do import, num único lugar.
+// Os avisos de depreciação do Sass vindos do Bootstrap 5.3 estão silenciados em angular.json.
+@import 'bootstrap/scss/bootstrap';
