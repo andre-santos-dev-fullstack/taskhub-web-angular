@@ -1,0 +1,21 @@
+<aside class="brand-panel">
+  <app-brand-logo tone="light" />
+
+  <div class="pitch">
+    <h2 class="pitch-title">Seus projetos e tarefas, num lugar só.</h2>
+    <ul class="highlights">
+      @for (highlight of highlights; track highlight) {
+        <li>{{ highlight }}</li>
+      }
+    </ul>
+  </div>
+
+  <p class="panel-footer">TaskHub · projeto de portfólio</p>
+</aside>
+
+<main class="form-column">
+  <div class="form-container">
+    <app-brand-logo class="mobile-logo" />
+    <router-outlet />
+  </div>
+</main>

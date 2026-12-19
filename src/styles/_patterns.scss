@@ -1,0 +1,59 @@
+// =============================================================================
+// Padrões visuais compartilhados sobre as classes do Bootstrap: cartões, tabelas, badges.
+// =============================================================================
+
+// Cartão: borda sutil + sombra leve, sem cabeçalho cinza.
+.card {
+  box-shadow: $shadow-sm;
+}
+
+.card-header {
+  border-bottom-color: $color-border;
+  font-weight: $font-weight-semibold;
+}
+
+// Tabelas de listagem: cabeçalho discreto em caixa alta.
+.table {
+  margin-bottom: 0;
+  vertical-align: middle;
+
+  > thead > tr > th {
+    background-color: $color-surface-muted;
+    color: $color-text-muted;
+    font-size: $font-size-xs;
+    font-weight: $font-weight-semibold;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+}
+
+// Badges suaves (fundo translúcido + texto na cor cheia), usados em status e prioridade.
+// Todo tom passa de 4,5:1 (AA) sobre o próprio fundo translúcido. O coral usa o tom escuro
+// ($color-primary-hover): o cheio daria só 4,25:1.
+$soft-tones: (
+  primary: $color-primary-hover,
+  secondary: $color-secondary,
+  success: $color-success,
+  warning: $color-warning,
+  danger: $color-danger,
+  info: $color-info,
+  neutral: $color-text-muted,
+);
+
+@each $tone, $color in $soft-tones {
+  .badge-soft-#{$tone} {
+    background-color: rgba($color, 0.12);
+    color: $color;
+  }
+}
+
+.badge {
+  font-size: $font-size-xs;
+  letter-spacing: 0.02em;
+}
+
+// Números alinhados em colunas e indicadores.
+.tnum {
+  font-variant-numeric: tabular-nums;
+}

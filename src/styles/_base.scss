@@ -1,0 +1,106 @@
+// =============================================================================
+// Propriedades CSS de tema e estilos-base.
+//
+// Os componentes usam `var(--th-*)` em vez de cores e medidas literais; assim o tema continua
+// definido só em _tokens.scss.
+// =============================================================================
+
+:root {
+  --th-color-primary: #{$color-primary};
+  --th-color-primary-hover: #{$color-primary-hover};
+  --th-color-primary-subtle: #{$color-primary-subtle};
+  --th-color-brand: #{$color-brand};
+  --th-color-secondary: #{$color-secondary};
+  --th-color-secondary-subtle: #{$color-secondary-subtle};
+  --th-color-accent: #{$color-accent};
+  --th-color-success: #{$color-success};
+  --th-color-warning: #{$color-warning};
+  --th-color-danger: #{$color-danger};
+  --th-color-info: #{$color-info};
+
+  --th-color-bg: #{$color-bg};
+  --th-color-surface: #{$color-surface};
+  --th-color-surface-muted: #{$color-surface-muted};
+  --th-color-border: #{$color-border};
+  --th-color-text: #{$color-text};
+  --th-color-text-muted: #{$color-text-muted};
+  --th-color-text-subtle: #{$color-text-subtle};
+  --th-color-on-dark: #{$color-on-dark};
+  --th-color-overlay: #{$color-overlay};
+
+  --th-sidebar-bg: #{$color-sidebar-bg};
+  --th-sidebar-text: #{$color-sidebar-text};
+  --th-sidebar-hover-bg: #{$color-sidebar-hover-bg};
+  --th-sidebar-active-bg: #{$color-sidebar-active-bg};
+  --th-sidebar-active-text: #{$color-sidebar-active-text};
+
+  --th-font-heading: #{$font-family-heading};
+  --th-font-size-sm: #{$font-size-sm};
+  --th-font-size-xs: #{$font-size-xs};
+  --th-font-weight-medium: #{$font-weight-medium};
+  --th-font-weight-semibold: #{$font-weight-semibold};
+
+  --th-space-1: #{$space-1};
+  --th-space-2: #{$space-2};
+  --th-space-3: #{$space-3};
+  --th-space-4: #{$space-4};
+  --th-space-5: #{$space-5};
+  --th-space-6: #{$space-6};
+  --th-space-7: #{$space-7};
+
+  --th-radius-sm: #{$radius-sm};
+  --th-radius: #{$radius};
+  --th-radius-lg: #{$radius-lg};
+  --th-shadow-sm: #{$shadow-sm};
+  --th-shadow: #{$shadow};
+  --th-shadow-lg: #{$shadow-lg};
+  --th-focus-ring: #{$focus-ring};
+
+  --th-sidebar-width: #{$sidebar-width};
+  --th-topbar-height: #{$topbar-height};
+  --th-content-max-width: #{$content-max-width};
+  --th-z-sidebar: #{$z-sidebar};
+  --th-z-backdrop: #{$z-backdrop};
+  --th-z-toast: #{$z-toast};
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.h1,
+.h2,
+.h3,
+.h4,
+.h5,
+.h6 {
+  letter-spacing: -0.01em;
+}
+
+// Foco visível só para teclado, com o anel da marca.
+:focus-visible {
+  outline: 2px solid $color-primary;
+  outline-offset: 2px;
+}
+
+.btn:focus-visible,
+.form-control:focus-visible,
+.form-select:focus-visible {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

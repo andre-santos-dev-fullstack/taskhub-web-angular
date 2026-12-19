@@ -1,0 +1,18 @@
+<button
+  type="button"
+  class="icon-button menu-button"
+  aria-label="Abrir menu"
+  aria-controls="app-sidebar"
+  [attr.aria-expanded]="menuOpen()"
+  (click)="menuToggled.emit()"
+>
+  <svg [lucideIcon]="icons.menu" [size]="20"></svg>
+</button>
+
+<app-breadcrumb class="trail" />
+
+<div class="actions">
+  <a routerLink="/profile" class="icon-button" aria-label="Meu perfil" title="Meu perfil">
+    <svg [lucideIcon]="icons.profile" [size]="20"></svg>
+  </a>
+</div>

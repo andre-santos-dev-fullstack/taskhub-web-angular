@@ -1,0 +1,122 @@
+@use 'mixins' as mx;
+
+:host {
+  display: flex;
+  min-height: 100vh;
+  background-color: var(--th-color-surface);
+}
+
+// Painel da marca: só a partir de `lg`. O gradiente fica nos tons de coral que mantêm o
+// texto branco com contraste AA (coral-600 → coral-700).
+.brand-panel {
+  position: relative;
+  display: none;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 44%;
+  max-width: 36rem;
+  padding: var(--th-space-7);
+  overflow: hidden;
+  background: linear-gradient(
+    150deg,
+    var(--th-color-primary) 0%,
+    var(--th-color-primary-hover) 100%
+  );
+  color: var(--th-color-on-dark);
+
+  // Círculos decorativos. Em branco translúcido: teal translúcido sobre coral vira marrom.
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    background-color: var(--th-color-on-dark);
+    opacity: 0.08;
+    pointer-events: none;
+  }
+
+  &::before {
+    width: 22rem;
+    height: 22rem;
+    right: -8rem;
+    bottom: -8rem;
+  }
+
+  &::after {
+    width: 9rem;
+    height: 9rem;
+    right: 6rem;
+    top: -3rem;
+    opacity: 0.06;
+  }
+
+  @include mx.media-up(lg) {
+    display: flex;
+  }
+}
+
+.pitch {
+  position: relative;
+  z-index: 1;
+  max-width: 26rem;
+}
+
+.pitch-title {
+  margin-bottom: var(--th-space-5);
+  color: inherit;
+  font-size: 2rem;
+  line-height: 1.2;
+}
+
+.highlights {
+  display: flex;
+  flex-direction: column;
+  gap: var(--th-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    position: relative;
+    padding-left: var(--th-space-5);
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.45em;
+      width: 0.6rem;
+      height: 0.6rem;
+      border-radius: 50%;
+      background-color: var(--th-color-on-dark);
+    }
+  }
+}
+
+.panel-footer {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-size: var(--th-font-size-sm);
+}
+
+.form-column {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: var(--th-space-6) var(--th-space-4);
+}
+
+.form-container {
+  width: 100%;
+  max-width: 26rem;
+}
+
+.mobile-logo {
+  margin-bottom: var(--th-space-6);
+
+  @include mx.media-up(lg) {
+    display: none;
+  }
+}

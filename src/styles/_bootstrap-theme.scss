@@ -1,0 +1,173 @@
+// =============================================================================
+// Bootstrap 5.3 tematizado pelos tokens.
+//
+// As variáveis do Bootstrap precisam ser definidas ANTES do import dele. Só os módulos usados
+// pela aplicação entram: quando uma tela precisar de outro (modal, por exemplo), ele é
+// acrescentado na lista abaixo.
+// =============================================================================
+
+// --- Cores ---------------------------------------------------------------------
+$primary: $color-primary;
+$secondary: $color-secondary;
+$success: $color-success;
+$warning: $color-warning;
+$danger: $color-danger;
+$info: $color-info;
+$light: $color-surface-muted;
+$dark: $color-text;
+
+$body-bg: $color-bg;
+$body-color: $color-text;
+$body-secondary-color: $color-text-muted;
+$body-tertiary-color: $color-text-subtle;
+$border-color: $color-border;
+$headings-color: $color-text;
+$link-color: $color-primary;
+$link-hover-color: $color-primary-hover;
+$link-decoration: none;
+$link-hover-decoration: underline;
+
+// No Bootstrap 5.3, card, tabela, campo e lista herdam o fundo do body. Aqui o body é cinza e
+// essas peças são superfícies brancas sobre ele.
+$card-bg: $color-surface;
+$table-bg: $color-surface;
+$input-bg: $color-surface;
+$form-select-bg: $color-surface;
+$list-group-bg: $color-surface;
+
+// O Bootstrap escolhe texto claro ou escuro sobre cada cor pelo contraste; 4.5 é o AA.
+$min-contrast-ratio: 4.5;
+
+// --- Tipografia ----------------------------------------------------------------
+$font-family-sans-serif: $font-family-sans;
+$headings-font-family: $font-family-heading;
+$headings-font-weight: $font-weight-bold;
+// $font-size-base, $font-size-sm e $line-height-base têm o mesmo nome nos tokens e no
+// Bootstrap: o valor dos tokens já prevalece sobre o !default dele.
+$small-font-size: $font-size-sm;
+
+// --- Forma ---------------------------------------------------------------------
+$border-radius: $radius;
+$border-radius-sm: $radius-sm;
+$border-radius-lg: $radius-lg;
+$border-radius-pill: $radius-pill;
+$box-shadow-sm: $shadow-sm;
+$box-shadow: $shadow;
+$box-shadow-lg: $shadow-lg;
+$enable-shadows: false;
+// Os tokens só definem o tema claro; sem isto o Bootstrap gera um tema escuro que nada usa.
+$enable-dark-mode: false;
+
+// --- Componentes ---------------------------------------------------------------
+$input-btn-focus-box-shadow: $focus-ring;
+$input-focus-border-color: $color-primary;
+$input-border-color: $color-border-strong;
+$input-padding-y: 0.55rem;
+$input-padding-x: 0.8rem;
+$input-placeholder-color: $color-text-subtle;
+$form-label-font-weight: $font-weight-medium;
+$form-label-margin-bottom: $space-1;
+$form-feedback-font-size: $font-size-sm;
+
+$btn-padding-y: 0.55rem;
+$btn-padding-x: 1.1rem;
+$btn-font-weight: $font-weight-semibold;
+
+$card-border-color: $color-border;
+$card-border-radius: $radius-lg;
+$card-spacer-x: $space-5;
+$card-spacer-y: $space-5;
+$card-cap-bg: $color-surface;
+
+$table-cell-padding-y: 0.8rem;
+$table-cell-padding-x: $space-4;
+$table-th-font-weight: $font-weight-semibold;
+$table-hover-bg: rgba($color-primary, 0.03);
+$table-border-color: $color-border;
+
+$badge-font-weight: $font-weight-semibold;
+$badge-padding-y: 0.35em;
+$badge-padding-x: 0.7em;
+
+$pagination-bg: $color-surface;
+$pagination-active-bg: $color-primary;
+$pagination-active-border-color: $color-primary;
+
+$breadcrumb-margin-bottom: 0;
+$breadcrumb-divider-color: $color-text-subtle;
+$breadcrumb-active-color: $color-text-muted;
+
+// Sem `xxl`: o conteúdo já tem largura máxima ($content-max-width), e cada ponto de quebra a
+// menos tira uma cópia de todos os utilitários responsivos do CSS final.
+$grid-breakpoints: map-merge(
+  (
+    xs: 0,
+  ),
+  $breakpoints
+);
+$container-max-widths: (
+  sm: 540px,
+  md: 720px,
+  lg: 960px,
+  xl: 1140px,
+);
+
+$toast-max-width: 380px;
+$toast-border-radius: $radius-lg;
+$toast-box-shadow: $shadow-lg;
+
+// --- Módulos -------------------------------------------------------------------
+@import 'bootstrap/scss/functions';
+@import 'bootstrap/scss/variables';
+@import 'bootstrap/scss/variables-dark';
+@import 'bootstrap/scss/maps';
+@import 'bootstrap/scss/mixins';
+@import 'bootstrap/scss/utilities';
+
+@import 'bootstrap/scss/root';
+@import 'bootstrap/scss/reboot';
+@import 'bootstrap/scss/type';
+@import 'bootstrap/scss/containers';
+@import 'bootstrap/scss/grid';
+@import 'bootstrap/scss/tables';
+@import 'bootstrap/scss/forms';
+@import 'bootstrap/scss/buttons';
+@import 'bootstrap/scss/transitions';
+@import 'bootstrap/scss/nav';
+@import 'bootstrap/scss/card';
+@import 'bootstrap/scss/breadcrumb';
+@import 'bootstrap/scss/pagination';
+@import 'bootstrap/scss/badge';
+@import 'bootstrap/scss/alert';
+@import 'bootstrap/scss/list-group';
+@import 'bootstrap/scss/close';
+@import 'bootstrap/scss/toasts';
+@import 'bootstrap/scss/spinners';
+@import 'bootstrap/scss/helpers';
+
+// Utilitários que a aplicação não usa. Os responsivos (order, float, row/column-gap,
+// object-fit) são os que mais pesam: cada um sai uma vez por ponto de quebra.
+$utilities: map-remove(
+  $utilities,
+  'order',
+  'float',
+  'row-gap',
+  'column-gap',
+  'object-fit',
+  'focus-ring',
+  'link-opacity',
+  'link-offset',
+  'link-underline',
+  'link-underline-opacity',
+  'gradient',
+  'viewport-width',
+  'min-viewport-width',
+  'viewport-height',
+  'min-viewport-height',
+  'text-opacity',
+  'bg-opacity',
+  'border-opacity',
+  'z-index'
+);
+
+@import 'bootstrap/scss/utilities/api';

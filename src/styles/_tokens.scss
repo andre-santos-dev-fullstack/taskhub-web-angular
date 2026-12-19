@@ -1,0 +1,141 @@
+// =============================================================================
+// Tokens de design — fonte única de cores, tipografia, espaçamentos, bordas e sombras.
+//
+// Paleta de referência Bem na Web: coral como cor principal, teal como secundária, neutros
+// frios e fundo claro. Os pares de contraste foram medidos (WCAG 2.1):
+//   texto branco sobre $coral-600 ........ 5,05:1  (AA)
+//   $coral-600 sobre $gray-50 ............ 4,67:1  (AA — links)
+//   texto branco sobre $teal-700 ......... 5,49:1  (AA)
+//   $gray-500 sobre $gray-50 ............. 5,44:1  (AA — texto secundário)
+//   $gray-900 sobre $gray-50 ............. 13,5:1  (AAA — texto)
+//   texto branco sobre $crimson-700 ...... 6,29:1  (AA — perigo)
+//   $amber-700 sobre o próprio fundo 12% . 5,03:1  (AA — badge de aviso)
+// $coral-500 (o coral "vivo" da marca) não tem contraste para texto: só em logotipo,
+// ilustração e detalhes decorativos.
+//
+// Componentes não usam estas variáveis Sass diretamente: usam as propriedades CSS
+// `--th-*` emitidas em _base.scss (ou as classes do Bootstrap, já tematizadas).
+// =============================================================================
+
+// --- Paleta bruta ------------------------------------------------------------
+$coral-50: #fff1ee;
+$coral-100: #ffddd6;
+$coral-500: #f0604d;
+$coral-600: #c93c29;
+$coral-700: #a83020;
+
+$teal-50: #e8f6f4;
+$teal-100: #c6ebe6;
+$teal-500: #0f9488;
+$teal-700: #0b766d;
+$teal-800: #095e57;
+
+$gray-0: #ffffff;
+$gray-50: #f5f6f8;
+$gray-100: #eef0f3;
+$gray-200: #e2e5ea;
+$gray-300: #cfd4dc;
+$gray-400: #9aa3b2;
+$gray-500: #5b6577;
+$gray-700: #334155;
+$gray-900: #1e293b;
+
+$green-600: #18794e;
+$amber-700: #a14a07;
+$crimson-700: #be123c;
+$blue-600: #1d64c8;
+
+// --- Papéis semânticos -------------------------------------------------------
+$color-primary: $coral-600;
+$color-primary-hover: $coral-700;
+$color-primary-subtle: $coral-50;
+$color-brand: $coral-500;
+
+$color-secondary: $teal-700;
+$color-secondary-hover: $teal-800;
+$color-secondary-subtle: $teal-50;
+$color-accent: $teal-500;
+
+$color-success: $green-600;
+$color-warning: $amber-700;
+// Carmim, e não vermelho: precisa se distinguir do coral da ação principal.
+$color-danger: $crimson-700;
+$color-info: $blue-600;
+
+$color-bg: $gray-50;
+$color-surface: $gray-0;
+$color-surface-muted: $gray-100;
+$color-border: $gray-200;
+$color-border-strong: $gray-300;
+$color-text: $gray-900;
+$color-text-muted: $gray-500;
+// Sem contraste AA para texto: só placeholder, ícone decorativo e separador.
+$color-text-subtle: $gray-400;
+// Texto e ícones sobre fundo escuro ou de marca (sidebar, botões, painel do login).
+$color-on-dark: $gray-0;
+// Véu atrás de painéis e modais.
+$color-overlay: rgba($gray-900, 0.45);
+
+$color-sidebar-bg: $gray-900;
+$color-sidebar-text: #c7cdd8;
+$color-sidebar-hover-bg: rgba($gray-0, 0.06);
+$color-sidebar-active-bg: rgba($coral-500, 0.16);
+$color-sidebar-active-text: $color-on-dark;
+
+// --- Tipografia --------------------------------------------------------------
+$font-family-sans:
+  'Inter Variable',
+  'Inter',
+  system-ui,
+  -apple-system,
+  'Segoe UI',
+  sans-serif;
+$font-family-heading: 'Manrope Variable', 'Manrope', $font-family-sans;
+$font-size-base: 0.875rem; // 14px — densidade de painel administrativo
+$font-size-sm: 0.8125rem;
+$font-size-xs: 0.75rem;
+$font-weight-normal: 400;
+$font-weight-medium: 500;
+$font-weight-semibold: 600;
+$font-weight-bold: 700;
+$line-height-base: 1.55;
+
+// --- Espaçamento (escala de 4px) ---------------------------------------------
+$space-1: 0.25rem;
+$space-2: 0.5rem;
+$space-3: 0.75rem;
+$space-4: 1rem;
+$space-5: 1.5rem;
+$space-6: 2rem;
+$space-7: 3rem;
+
+// --- Bordas ------------------------------------------------------------------
+$radius-sm: 0.375rem;
+$radius: 0.5rem;
+$radius-lg: 0.75rem;
+$radius-pill: 50rem;
+$border-width: 1px;
+
+// --- Sombras -----------------------------------------------------------------
+$shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+$shadow:
+  0 1px 3px rgba(15, 23, 42, 0.06),
+  0 4px 12px rgba(15, 23, 42, 0.05);
+$shadow-lg: 0 10px 30px rgba(15, 23, 42, 0.12);
+$focus-ring: 0 0 0 0.2rem rgba($coral-600, 0.25);
+
+// --- Layout ------------------------------------------------------------------
+$sidebar-width: 15.5rem;
+$topbar-height: 3.75rem;
+$content-max-width: 90rem;
+$z-sidebar: 1040;
+$z-backdrop: 1035;
+$z-toast: 1090;
+
+// Pontos de quebra: alimentam o grid do Bootstrap e os mixins dos componentes.
+$breakpoints: (
+  sm: 576px,
+  md: 768px,
+  lg: 992px,
+  xl: 1200px,
+);

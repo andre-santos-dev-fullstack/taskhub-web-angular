@@ -1,0 +1,31 @@
+<div class="sidebar-header">
+  <a routerLink="/dashboard" class="brand-link" aria-label="TaskHub — ir para o dashboard">
+    <app-brand-logo tone="light" />
+  </a>
+  <button
+    type="button"
+    class="close-button"
+    aria-label="Fechar menu"
+    (click)="closeRequested.emit()"
+  >
+    <svg [lucideIcon]="icons.close" [size]="20"></svg>
+  </button>
+</div>
+
+<nav class="sidebar-nav" aria-label="Menu principal">
+  <ul>
+    @for (item of items; track item.route) {
+      <li>
+        <a
+          [routerLink]="item.route"
+          routerLinkActive="is-active"
+          ariaCurrentWhenActive="page"
+          class="nav-item"
+        >
+          <svg [lucideIcon]="item.icon" [size]="18"></svg>
+          <span>{{ item.label }}</span>
+        </a>
+      </li>
+    }
+  </ul>
+</nav>

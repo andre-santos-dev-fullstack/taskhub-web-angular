@@ -1,6 +1,9 @@
-// Estilos globais.
+// Estilos globais. A ordem importa: os tokens alimentam as variáveis do Bootstrap, que precisam
+// existir antes do import dele. Os arquivos estão em src/styles/.
 //
-// Bootstrap entra pelo SCSS, e não pelo CSS compilado, para que a Etapa 1 possa sobrescrever as
-// variáveis (cores, tipografia, espaçamentos) antes do import, num único lugar.
-// Os avisos de depreciação do Sass vindos do Bootstrap 5.3 estão silenciados em angular.json.
-@import 'bootstrap/scss/bootstrap';
+// `@import` (e não `@use`) porque o Bootstrap 5.3 ainda é escrito para ele e lê as variáveis do
+// escopo global; os avisos de depreciação do Sass estão silenciados em angular.json.
+@import 'tokens';
+@import 'bootstrap-theme';
+@import 'base';
+@import 'patterns';

@@ -1,0 +1,60 @@
+@use 'mixins' as mx;
+
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.main-column {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+
+  @include mx.media-up(lg) {
+    margin-left: var(--th-sidebar-width);
+  }
+}
+
+.content {
+  flex: 1;
+  width: 100%;
+  max-width: var(--th-content-max-width);
+  margin: 0 auto;
+  padding: var(--th-space-5) var(--th-space-4);
+
+  &:focus {
+    outline: none;
+  }
+
+  @include mx.media-up(md) {
+    padding: var(--th-space-6) var(--th-space-5);
+  }
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--th-z-backdrop);
+  background-color: var(--th-color-overlay);
+
+  @include mx.media-up(lg) {
+    display: none;
+  }
+}
+
+// Atalho de teclado para pular o menu; só aparece ao receber foco.
+.skip-link {
+  position: absolute;
+  top: var(--th-space-2);
+  left: var(--th-space-2);
+  z-index: calc(var(--th-z-sidebar) + 1);
+  padding: var(--th-space-2) var(--th-space-4);
+  border-radius: var(--th-radius);
+  background-color: var(--th-color-primary);
+  color: var(--th-color-on-dark);
+  transform: translateY(-200%);
+
+  &:focus {
+    transform: none;
+  }
+}

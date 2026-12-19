@@ -1,0 +1,20 @@
+// =============================================================================
+// Mixins para os estilos dos componentes: `@use 'mixins' as mx;`.
+// Não emite CSS; pode ser importado em quantos componentes for preciso.
+// =============================================================================
+@use 'sass:map';
+@use 'tokens';
+
+/// Aplica o bloco a partir do ponto de quebra (`sm`, `md`, `lg`, `xl`).
+@mixin media-up($breakpoint) {
+  @media (min-width: map.get(tokens.$breakpoints, $breakpoint)) {
+    @content;
+  }
+}
+
+/// Aplica o bloco abaixo do ponto de quebra.
+@mixin media-down($breakpoint) {
+  @media (max-width: map.get(tokens.$breakpoints, $breakpoint) - 0.02px) {
+    @content;
+  }
+}

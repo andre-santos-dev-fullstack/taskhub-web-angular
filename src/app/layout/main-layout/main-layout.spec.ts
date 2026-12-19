@@ -1,0 +1,54 @@
+import { TestBed } from '@angular/core/testing';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { routes } from '../../app.routes';
+
+describe('MainLayout', () => {
+  let harness: RouterTestingHarness;
+  let page: HTMLElement;
+
+  const sidebarIsOpen = () => page.querySelector('app-sidebar')!.classList.contains('is-open');
+  const menuButton = () => page.querySelector<HTMLButtonElement>('app-topbar .menu-button')!;
+
+  beforeEach(async () => {
+    TestBed.configureTestingModule({
+      providers: [provideRouter(routes, withComponentInputBinding())],
+    });
+    harness = await RouterTestingHarness.create('/dashboard');
+    page = harness.routeNativeElement!;
+  });
+
+  it('abre o menu pelo botão da topbar e reflete o estado em aria-expanded', () => {
+    expect(sidebarIsOpen()).toBe(false);
+
+    menuButton().click();
+    harness.detectChanges();
+
+    expect(sidebarIsOpen()).toBe(true);
+    expect(menuButton().getAttribute('aria-expanded')).toBe('true');
+    expect(page.querySelector('.backdrop')).not.toBeNull();
+  });
+
+  it('fecha o menu ao navegar', async () => {
+    menuButton().click();
+    harness.detectChanges();
+
+    await harness.navigateByUrl('/projects');
+
+    expect(sidebarIsOpen()).toBe(false);
+  });
+
+  it('fecha o menu com Esc e ao tocar fora', () => {
+    menuButton().click();
+    harness.detectChanges();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    harness.detectChanges();
+    expect(sidebarIsOpen()).toBe(false);
+
+    menuButton().click();
+    harness.detectChanges();
+    page.querySelector<HTMLElement>('.backdrop')!.click();
+    harness.detectChanges();
+    expect(sidebarIsOpen()).toBe(false);
+  });
+});

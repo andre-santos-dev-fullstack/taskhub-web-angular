@@ -1,0 +1,17 @@
+<a class="skip-link" href="#main-content">Ir para o conteúdo</a>
+
+<app-sidebar id="app-sidebar" [open]="sidebarOpen()" (closeRequested)="closeSidebar()" />
+
+@if (sidebarOpen()) {
+  <div class="backdrop" aria-hidden="true" (click)="closeSidebar()"></div>
+}
+
+<div class="main-column">
+  <app-topbar [menuOpen]="sidebarOpen()" (menuToggled)="toggleSidebar()" />
+
+  <main id="main-content" class="content" tabindex="-1">
+    <router-outlet />
+  </main>
+
+  <app-footer />
+</div>

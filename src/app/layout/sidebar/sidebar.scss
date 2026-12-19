@@ -1,0 +1,106 @@
+@use 'mixins' as mx;
+
+:host {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: var(--th-z-sidebar);
+  display: flex;
+  flex-direction: column;
+  width: var(--th-sidebar-width);
+  background-color: var(--th-sidebar-bg);
+  color: var(--th-sidebar-text);
+  transform: translateX(-100%);
+  transition: transform 0.2s ease;
+
+  @include mx.media-up(lg) {
+    transform: none;
+  }
+}
+
+:host(.is-open) {
+  transform: none;
+  box-shadow: var(--th-shadow-lg);
+}
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--th-topbar-height);
+  padding: 0 var(--th-space-4) 0 var(--th-space-5);
+}
+
+.brand-link {
+  text-decoration: none;
+}
+
+.close-button {
+  display: inline-flex;
+  padding: var(--th-space-1);
+  border: 0;
+  border-radius: var(--th-radius-sm);
+  background: transparent;
+  color: var(--th-sidebar-text);
+
+  &:hover {
+    color: var(--th-color-on-dark);
+  }
+
+  @include mx.media-up(lg) {
+    display: none;
+  }
+}
+
+.sidebar-nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--th-space-4) var(--th-space-3);
+
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--th-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+
+.nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--th-space-3);
+  padding: 0.6rem var(--th-space-3);
+  border-radius: var(--th-radius);
+  color: var(--th-sidebar-text);
+  font-weight: var(--th-font-weight-medium);
+  text-decoration: none;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+
+  &:hover {
+    background-color: var(--th-sidebar-hover-bg);
+    color: var(--th-color-on-dark);
+  }
+
+  &.is-active {
+    background-color: var(--th-sidebar-active-bg);
+    color: var(--th-sidebar-active-text);
+
+    // Marca coral à esquerda do item ativo.
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0.5rem auto 0.5rem 0;
+      width: 3px;
+      border-radius: 0 3px 3px 0;
+      background-color: var(--th-color-brand);
+    }
+
+    svg {
+      color: var(--th-color-brand);
+    }
+  }
+}
