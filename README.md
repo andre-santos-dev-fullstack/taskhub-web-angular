@@ -1,6 +1,6 @@
 # TaskHub Frontend — Angular Edition
 
-Interface web da [TaskHub API — Java Edition](../README.md), construída com **Angular 22**,
+Interface web da [TaskHub API — Java Edition](https://github.com/andre-santos-dev-fullstack/andre-santos-dev-fullstack-taskhub-api-java), construída com **Angular 22**,
 **TypeScript** e **Bootstrap 5**.
 
 > **Status:** Etapas 0 a 3 concluídas (estrutura, identidade visual, layout, autenticação JWT e
@@ -18,7 +18,7 @@ Interface web da [TaskHub API — Java Edition](../README.md), construída com *
 
 ## Como executar
 
-Pré-requisitos: Node.js 22+ e a API rodando em `http://localhost:8080` (veja o README da raiz).
+Pré-requisitos: Node.js 22+ e a API rodando em `http://localhost:8080` (veja o README da API).
 
 ```bash
 cd frontend
