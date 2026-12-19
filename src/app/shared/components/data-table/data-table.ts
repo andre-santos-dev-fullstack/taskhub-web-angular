@@ -6,7 +6,8 @@ import { DataColumn } from './data-column';
 
 /**
  * Tabela paginada das listagens. Cuida do que é igual em todas: contêiner responsivo, cabeçalho,
- * legenda para leitor de tela, esmaecer enquanto recarrega e paginação. O conteúdo de cada
+ * legenda para leitor de tela, esmaecer enquanto recarrega e paginação. No celular, cada linha vira
+ * um cartão, com o nome da coluna ao lado do valor (`.table-stack`, em styles/_patterns.scss). O conteúdo de cada
  * coluna vem de um `<ng-template appColumn>`.
  *
  * Os estados sem tabela (carregando, erro, vazio) ficam na tela, porque cada lista tem os seus
@@ -18,7 +19,7 @@ import { DataColumn } from './data-column';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="table-responsive" [class.is-refreshing]="refreshing()">
-      <table class="table table-hover">
+      <table class="table table-hover table-stack">
         <caption class="visually-hidden">
           {{
             caption()
@@ -41,7 +42,7 @@ import { DataColumn } from './data-column';
           @for (row of page().items; track trackBy()(row)) {
             <tr>
               @for (column of columns(); track $index) {
-                <td [class]="column.appColumnClass()">
+                <td [class]="column.appColumnClass()" [attr.data-label]="column.appColumn()">
                   <ng-container
                     [ngTemplateOutlet]="column.template"
                     [ngTemplateOutletContext]="{ $implicit: row }"

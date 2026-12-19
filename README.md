@@ -3,8 +3,8 @@
 Interface web da [TaskHub API — Java Edition](https://github.com/andre-santos-dev-fullstack/andre-santos-dev-fullstack-taskhub-api-java), construída com **Angular 22**,
 **TypeScript** e **Bootstrap 5**.
 
-> **Status:** Etapas 0 a 5 concluídas (estrutura, identidade visual, layout, autenticação JWT,
-> dashboard, projetos e tarefas, integrados à API). O perfil ainda mostra uma página provisória.
+> **Status:** Etapas 0 a 6 concluídas: autenticação JWT, dashboard, projetos, tarefas e perfil,
+> integrados à API. Falta a revisão final da documentação (Etapa 7).
 
 ## Stack
 
@@ -65,7 +65,7 @@ src/
     │   ├── http/          ApiError: a forma única dos erros da API para as telas
     │   ├── config/        Rotas da API num lugar só (api-endpoints.ts)
     │   ├── models/        Contratos da API tipados (DTOs, enums, paginação, ProblemDetails)
-    │   └── services/      Serviços de aplicação (ex.: estratégia de título da aba)
+    │   └── services/      ProjectService, TaskService, UserService e a estratégia de título
     ├── layout/          Casca das telas: main-layout (sidebar, topbar, menu do usuário) e auth-layout
     ├── shared/
     │   ├── components/  Botão, modal, confirmação, paginação, badge, toast, estados vazio e carregando…
@@ -95,6 +95,10 @@ Documentação complementar:
 | `/projects/:id` | Detalhe, arquivar/reativar, excluir e atalho para as tarefas |
 | `/tasks?project=` | Tarefas do projeto: busca, filtros de status e prioridade, ordenação, paginação; status e prioridade mudam na linha |
 | `/tasks/new`, `/tasks/:projectId/:taskId/edit` | Criação e edição (título, descrição, prazo; prioridade na criação) |
+| `/profile` | Dados da conta e edição do nome (pelo menu do usuário) |
+
+Formulários pedem confirmação antes de sair com alterações não salvas. No celular, as tabelas
+viram cartões, com o nome da coluna ao lado de cada valor.
 
 ## Tamanho do pacote
 

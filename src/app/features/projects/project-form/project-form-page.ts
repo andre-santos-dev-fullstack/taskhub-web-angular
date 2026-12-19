@@ -13,6 +13,7 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { Router, RouterLink } from '@angular/router';
 import { LucideDynamicIcon } from '@lucide/angular';
 import { Observable, finalize } from 'rxjs';
+import { HasUnsavedChanges } from '../../../core/guards/unsaved-changes.guard';
 import { asApiError } from '../../../core/http/api-error';
 import { Project, PROJECT_LIMITS, ProjectStatus } from '../../../core/models';
 import { ProjectService } from '../../../core/services/project.service';
@@ -34,7 +35,7 @@ import { PROJECT_STATUS } from '../../../shared/labels';
   templateUrl: './project-form-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ProjectFormPage {
+export class ProjectFormPage implements HasUnsavedChanges {
   private readonly projectService = inject(ProjectService);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
@@ -82,6 +83,10 @@ export class ProjectFormPage {
     });
   }
 
+  hasUnsavedChanges(): boolean {
+    return this.form.dirty;
+  }
+
   protected submit(): void {
     this.formError.set(null);
     if (this.form.invalid) {
@@ -105,6 +110,7 @@ export class ProjectFormPage {
       )
       .subscribe({
         next: (saved) => {
+          this.form.markAsPristine(); // já salvo: sair não deve pedir confirmação
           this.toast.success(project ? 'Projeto atualizado.' : 'Projeto criado.');
           void this.router.navigate(['/projects', saved.id]);
         },

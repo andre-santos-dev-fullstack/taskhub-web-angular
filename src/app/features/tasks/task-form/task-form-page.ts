@@ -13,6 +13,7 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { Router, RouterLink } from '@angular/router';
 import { LucideDynamicIcon } from '@lucide/angular';
 import { Observable, finalize } from 'rxjs';
+import { HasUnsavedChanges } from '../../../core/guards/unsaved-changes.guard';
 import { asApiError } from '../../../core/http/api-error';
 import { isClosed, Task, TASK_LIMITS, TaskPriority } from '../../../core/models';
 import { ProjectService } from '../../../core/services/project.service';
@@ -50,7 +51,7 @@ import { endOfLocalDay, todayInputValue, toDateInputValue } from '../../../share
   templateUrl: './task-form-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class TaskFormPage {
+export class TaskFormPage implements HasUnsavedChanges {
   private readonly taskService = inject(TaskService);
   private readonly projectService = inject(ProjectService);
   private readonly router = inject(Router);
@@ -139,6 +140,10 @@ export class TaskFormPage {
     });
   }
 
+  hasUnsavedChanges(): boolean {
+    return this.form.dirty;
+  }
+
   protected submit(): void {
     this.formError.set(null);
     if (this.form.invalid) {
@@ -174,6 +179,7 @@ export class TaskFormPage {
       )
       .subscribe({
         next: (saved) => {
+          this.form.markAsPristine(); // já salvo: sair não deve pedir confirmação
           this.toast.success(task ? 'Tarefa atualizada.' : 'Tarefa criada.');
           void this.router.navigate(['/tasks'], { queryParams: { project: saved.projectId } });
         },

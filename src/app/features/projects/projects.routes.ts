@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { unsavedChangesGuard } from '../../core/guards/unsaved-changes.guard';
 import { ProjectDetailPage } from './project-detail/project-detail-page';
 import { ProjectFormPage } from './project-form/project-form-page';
 import { ProjectListPage } from './project-list/project-list-page';
@@ -14,7 +15,12 @@ export const PROJECTS_ROUTES: Routes = [
     title: 'Projetos',
     children: [
       { path: '', component: ProjectListPage },
-      { path: 'new', title: 'Novo projeto', component: ProjectFormPage },
+      {
+        path: 'new',
+        title: 'Novo projeto',
+        component: ProjectFormPage,
+        canDeactivate: [unsavedChangesGuard],
+      },
       {
         path: `:${PROJECT_ID_PARAM}`,
         title: projectTitleResolver,
@@ -23,7 +29,12 @@ export const PROJECTS_ROUTES: Routes = [
         runGuardsAndResolvers: 'always',
         children: [
           { path: '', component: ProjectDetailPage },
-          { path: 'edit', title: 'Editar', component: ProjectFormPage },
+          {
+            path: 'edit',
+            title: 'Editar',
+            component: ProjectFormPage,
+            canDeactivate: [unsavedChangesGuard],
+          },
         ],
       },
     ],

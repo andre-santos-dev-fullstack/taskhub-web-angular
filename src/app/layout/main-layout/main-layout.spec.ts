@@ -60,4 +60,22 @@ describe('MainLayout', () => {
     harness.detectChanges();
     expect(sidebarIsOpen()).toBe(false);
   });
+
+  it('leva o foco ao conteúdo ao trocar de tela, mas não ao mudar só os filtros', async () => {
+    const content = page.querySelector<HTMLElement>('#main-content')!;
+    const search = document.createElement('input');
+    document.body.append(search);
+
+    await harness.navigateByUrl('/projects');
+    await vi.waitFor(() => expect(document.activeElement).toBe(content));
+
+    // Digitando na busca: a URL muda só na query string, e o foco tem de ficar no campo.
+    search.focus();
+    await harness.navigateByUrl('/projects?search=site');
+    // Sem whenStable: a lista de projetos fica com a requisição pendente neste teste.
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(document.activeElement).toBe(search);
+
+    search.remove();
+  });
 });

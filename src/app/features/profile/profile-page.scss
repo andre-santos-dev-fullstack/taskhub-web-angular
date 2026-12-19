@@ -1,0 +1,77 @@
+@use 'mixins' as mx;
+
+// Resumo da conta ao lado do formulário a partir de `lg`; empilhados antes disso.
+.profile {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--th-space-4);
+  align-items: start;
+
+  @include mx.media-up(lg) {
+    grid-template-columns: 18rem minmax(0, 48rem);
+  }
+}
+
+.identity-card .card-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  margin-bottom: var(--th-space-3);
+  border-radius: 50%;
+  background-color: var(--th-color-secondary);
+  color: var(--th-color-on-dark);
+  font-family: var(--th-font-heading);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.identity-name {
+  margin: 0;
+  font-family: var(--th-font-heading);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.identity-email {
+  margin: 0 0 var(--th-space-3);
+  color: var(--th-color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.facts {
+  width: 100%;
+  margin: var(--th-space-5) 0 0;
+  padding-top: var(--th-space-4);
+  border-top: 1px solid var(--th-color-border);
+  text-align: left;
+
+  div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--th-space-3);
+    padding: var(--th-space-1) 0;
+  }
+
+  dt,
+  dd {
+    white-space: nowrap;
+  }
+
+  dt {
+    color: var(--th-color-text-muted);
+    font-weight: var(--th-font-weight-medium);
+  }
+
+  dd {
+    margin: 0;
+  }
+}

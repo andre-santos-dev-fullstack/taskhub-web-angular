@@ -57,7 +57,11 @@
 
   .filter-search {
     position: relative;
-    flex: 1 1 14rem;
+
+    // Só em linha: empilhado (coluna), a base flexível viraria altura.
+    @include media-breakpoint-up(md) {
+      flex: 1 1 14rem;
+    }
 
     .form-control {
       padding-left: 2.25rem;
@@ -75,8 +79,12 @@
 
   .filter-selects {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: 1fr;
     gap: $space-3;
+
+    @include media-breakpoint-up(sm) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 
     @include media-breakpoint-up(md) {
       display: flex;
@@ -98,6 +106,61 @@
   .cell-actions {
     text-align: right;
     white-space: nowrap;
+  }
+}
+
+// Tabela das listagens no celular: cada linha vira um cartão, e cada célula mostra o nome da
+// coluna (data-label) ao lado do valor. Evita a rolagem lateral, que esconderia status e ações.
+// Colunas marcadas com `d-none d-md-table-cell` continuam ocultas no celular.
+@include media-breakpoint-down(md) {
+  .table-stack {
+    thead {
+      display: none;
+    }
+
+    tr {
+      display: block;
+      padding: $space-3 $space-4;
+      border-bottom: 1px solid $color-border;
+    }
+
+    td {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: $space-3;
+      max-width: none;
+      padding: $space-1 0;
+      border: 0;
+
+      &::before {
+        content: attr(data-label);
+        flex-shrink: 0;
+        color: $color-text-muted;
+        font-size: $font-size-xs;
+        font-weight: $font-weight-semibold;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+    }
+
+    // Título da linha e ações dispensam rótulo.
+    td.cell-main {
+      display: block;
+      padding-bottom: $space-2;
+
+      &::before {
+        content: none;
+      }
+    }
+
+    td.cell-actions {
+      justify-content: flex-end;
+
+      &::before {
+        content: none;
+      }
+    }
   }
 }
 
@@ -136,6 +199,12 @@ $soft-tones: (
     border-color: $form-invalid-border-color;
     box-shadow: 0 0 0 $input-focus-width rgba($danger, $input-btn-focus-color-opacity);
   }
+}
+
+// Campo somente leitura: fundo cinza, para não parecer editável.
+.form-control[readonly] {
+  background-color: $color-surface-muted;
+  color: $color-text-muted;
 }
 
 // Espaço para o botão de mostrar/ocultar senha (PasswordToggle), sobreposto ao campo.

@@ -9,7 +9,7 @@
 <div class="main-column">
   <app-topbar [menuOpen]="sidebarOpen()" (menuToggled)="toggleSidebar()" />
 
-  <main id="main-content" class="content" tabindex="-1">
+  <main #content id="main-content" class="content" tabindex="-1">
     <router-outlet />
   </main>
 

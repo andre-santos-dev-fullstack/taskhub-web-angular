@@ -99,7 +99,9 @@
           @for (project of data.recentProjects; track project.id) {
             <li class="list-group-item">
               <div class="item-main">
-                <span class="item-title">{{ project.name }}</span>
+                <a class="item-title" [routerLink]="['/projects', project.id]">{{
+                  project.name
+                }}</a>
                 <span class="item-meta"
                   >Criado em {{ project.createdAt | date: 'dd/MM/yyyy' }}</span
                 >
@@ -128,7 +130,12 @@
             @for (task of data.recentTasks; track task.id) {
               <li class="list-group-item">
                 <div class="item-main">
-                  <span class="item-title">{{ task.title }}</span>
+                  <a
+                    class="item-title"
+                    routerLink="/tasks"
+                    [queryParams]="{ project: task.projectId }"
+                    >{{ task.title }}</a
+                  >
                   <span class="item-meta">
                     {{ task.projectName }}
                     @if (task.dueDate) {

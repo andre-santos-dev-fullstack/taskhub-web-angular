@@ -1,0 +1,91 @@
+<app-page-header heading="Meu perfil" subtitle="Seus dados de acesso ao TaskHub." />
+
+@if (user(); as current) {
+  <div class="profile">
+    <section class="card identity-card" aria-label="Resumo da conta">
+      <div class="card-body">
+        <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+        <p class="identity-name">{{ current.name }}</p>
+        <p class="identity-email">{{ current.email }}</p>
+        <span
+          class="badge rounded-pill"
+          [class.badge-soft-secondary]="current.role === 'ADMIN'"
+          [class.badge-soft-neutral]="current.role !== 'ADMIN'"
+        >
+          {{ current.role === 'ADMIN' ? 'Administrador' : 'Usuário' }}
+        </span>
+
+        <dl class="facts">
+          <div>
+            <dt>Conta</dt>
+            <dd>{{ current.active ? 'Ativa' : 'Inativa' }}</dd>
+          </div>
+          <div>
+            <dt>Membro desde</dt>
+            <dd class="tnum">{{ current.createdAt | date: 'dd/MM/yyyy' }}</dd>
+          </div>
+          <div>
+            <dt>Atualizado em</dt>
+            <dd class="tnum">{{ current.updatedAt | date: 'dd/MM/yyyy HH:mm' }}</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="card form-card" aria-labelledby="profile-form-title">
+      <div class="card-body">
+        <h2 id="profile-form-title" class="h6 mb-3">Dados pessoais</h2>
+
+        @if (formError(); as message) {
+          <div class="alert alert-danger d-flex align-items-start gap-2" role="alert">
+            <svg class="flex-shrink-0 mt-1" [lucideIcon]="icons.alert" [size]="18"></svg>
+            <span>{{ message }}</span>
+          </div>
+        }
+
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <div class="mb-3">
+            <label class="form-label" for="profile-name">Nome</label>
+            <input
+              id="profile-name"
+              class="form-control"
+              type="text"
+              formControlName="name"
+              autocomplete="name"
+              [maxlength]="limits.nameMaxLength"
+              aria-describedby="profile-name-error"
+            />
+            <app-field-error id="profile-name-error" [control]="form.controls.name" />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label" for="profile-email">E-mail</label>
+            <input
+              id="profile-email"
+              class="form-control"
+              type="email"
+              [value]="current.email"
+              readonly
+              aria-describedby="profile-email-help"
+            />
+            <div id="profile-email-help" class="form-text">
+              E-mail e senha não podem ser alterados pela aplicação.
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end mt-4">
+            <button
+              appButton
+              type="submit"
+              class="btn btn-primary"
+              [loading]="submitting()"
+              [disabled]="form.pristine"
+            >
+              Salvar alterações
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </div>
+}

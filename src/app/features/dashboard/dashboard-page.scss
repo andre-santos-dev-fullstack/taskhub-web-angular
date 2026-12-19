@@ -54,6 +54,7 @@
 
 .item-title {
   overflow: hidden;
+  color: var(--th-color-text);
   font-weight: var(--th-font-weight-medium);
   text-overflow: ellipsis;
   white-space: nowrap;

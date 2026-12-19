@@ -1,12 +1,12 @@
 import { Routes } from '@angular/router';
-import { PlaceholderPage } from '../../shared/components/placeholder-page/placeholder-page';
+import { unsavedChangesGuard } from '../../core/guards/unsaved-changes.guard';
+import { ProfilePage } from './profile-page';
 
-/** Perfil do usuário autenticado. Tela real na Etapa 6. */
 export const PROFILE_ROUTES: Routes = [
   {
     path: '',
-    title: 'Perfil',
-    component: PlaceholderPage,
-    data: { heading: 'Perfil', stage: 6 },
+    title: 'Meu perfil',
+    component: ProfilePage,
+    canDeactivate: [unsavedChangesGuard],
   },
 ];

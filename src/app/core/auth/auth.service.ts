@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { EMPTY, Observable, catchError, map, switchMap, tap } from 'rxjs';
 import { ToastService } from '../../shared/components/toast/toast.service';
 import { LoginRequest, RegisterUserRequest, User } from '../models';
+import { UserService } from '../services/user.service';
 import { AuthApiService } from './auth-api.service';
 import { AuthStateService } from './auth-state.service';
 import { Session } from './session.model';
@@ -23,6 +24,7 @@ const MAX_TIMER_MS = 2 ** 31 - 1;
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly api = inject(AuthApiService);
+  private readonly users = inject(UserService);
   private readonly state = inject(AuthStateService);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
@@ -94,7 +96,7 @@ export class AuthService {
     }
 
     this.scheduleExpiry(session);
-    this.api.me().subscribe({
+    this.users.me().subscribe({
       next: (user) => this.state.updateUser(user),
       // Sem rede ou API fora: mantém a sessão gravada; o 401 já é tratado no interceptor.
       error: () => undefined,

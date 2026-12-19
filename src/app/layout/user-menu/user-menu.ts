@@ -11,6 +11,7 @@ import { LucideDynamicIcon } from '@lucide/angular';
 import { AuthStateService } from '../../core/auth/auth-state.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { ICONS } from '../../shared/icons';
+import { initials } from '../../shared/utils/initials';
 
 /**
  * Menu do usuário autenticado, na topbar: identificação, atalho para o perfil e "Sair".
@@ -35,12 +36,7 @@ export class UserMenu {
   protected readonly icons = ICONS;
   protected readonly open = signal(false);
 
-  /** Iniciais do primeiro e do último nome ("Ana de Souza" → "AS"), para o avatar. */
-  protected readonly initials = computed(() => {
-    const parts = (this.user()?.name ?? '').split(/\s+/).filter(Boolean);
-    const picked = parts.length > 1 ? [parts[0], parts[parts.length - 1]] : parts;
-    return picked.map((part) => part?.[0]?.toUpperCase() ?? '').join('');
-  });
+  protected readonly initials = computed(() => initials(this.user()?.name ?? ''));
 
   protected toggle(): void {
     this.open.update((open) => !open);
