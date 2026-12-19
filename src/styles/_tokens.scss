@@ -71,16 +71,19 @@ $color-text: $gray-900;
 $color-text-muted: $gray-500;
 // Sem contraste AA para texto: só placeholder, ícone decorativo e separador.
 $color-text-subtle: $gray-400;
-// Texto e ícones sobre fundo escuro ou de marca (sidebar, botões, painel do login).
+// Texto e ícones sobre fundo escuro ou de marca (botões, painel do login).
 $color-on-dark: $gray-0;
 // Véu atrás de painéis e modais.
 $color-overlay: rgba($gray-900, 0.45);
 
-$color-sidebar-bg: $gray-900;
-$color-sidebar-text: #c7cdd8;
-$color-sidebar-hover-bg: rgba($gray-0, 0.06);
-$color-sidebar-active-bg: rgba($coral-500, 0.16);
-$color-sidebar-active-text: $color-on-dark;
+// Sidebar clara, no padrão do TaskHub Vue: superfície branca com borda, item ativo em coral
+// suave com barra coral à esquerda.
+$color-sidebar-bg: $color-surface;
+$color-sidebar-text: $gray-500;
+$color-sidebar-hover-bg: $gray-100;
+$color-sidebar-hover-text: $color-text;
+$color-sidebar-active-bg: $coral-50;
+$color-sidebar-active-text: $coral-700;
 
 // --- Tipografia --------------------------------------------------------------
 $font-family-sans:

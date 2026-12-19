@@ -35,7 +35,7 @@ describe('App', () => {
 
     expect(TestBed.inject(Router).url).toBe('/dashboard');
     expect(page.querySelector('app-sidebar')).not.toBeNull();
-    expect(page.querySelector('h1')?.textContent).toContain('Dashboard');
+    expect(page.querySelector('h1')?.textContent).toContain('Olá, Ana');
     expect(TestBed.inject(Title).getTitle()).toBe('Dashboard · TaskHub');
   });
 

@@ -1,11 +1,16 @@
 import { LucideIconData } from '@lucide/angular';
 import {
+  AlarmClock,
+  ArrowRight,
+  CalendarClock,
   Check,
+  CheckCheck,
   ChevronDown,
   Circle,
   CircleAlert,
   CircleCheck,
   CircleX,
+  Clock,
   Compass,
   Construction,
   Eye,
@@ -18,6 +23,7 @@ import {
   ListTodo,
   LogOut,
   Menu,
+  RotateCw,
   UserRound,
   X,
 } from 'lucide';
@@ -36,6 +42,7 @@ function icon(name: string, node: IconNode): LucideIconData {
 }
 
 export const ICONS = {
+  brand: icon('check-check', CheckCheck),
   close: icon('x', X),
   menu: icon('menu', Menu),
   dashboard: icon('layout-dashboard', LayoutDashboard),
@@ -52,9 +59,14 @@ export const ICONS = {
   showPassword: icon('eye', Eye),
   hidePassword: icon('eye-off', EyeOff),
   check: icon('check', Check),
-  pending: icon('circle', Circle),
+  unchecked: icon('circle', Circle),
   chevronDown: icon('chevron-down', ChevronDown),
   logout: icon('log-out', LogOut),
+  pending: icon('clock', Clock),
+  overdue: icon('alarm-clock', AlarmClock),
+  dueDate: icon('calendar-clock', CalendarClock),
+  arrowRight: icon('arrow-right', ArrowRight),
+  retry: icon('rotate-cw', RotateCw),
 } as const;
 
 export type AppIcon = LucideIconData;

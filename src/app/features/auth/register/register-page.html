@@ -55,7 +55,7 @@
     <ul id="register-password-rules" class="password-rules" aria-label="Requisitos da senha">
       @for (rule of passwordRules(); track rule.label) {
         <li [class.is-met]="rule.met">
-          <svg [lucideIcon]="rule.met ? icons.check : icons.pending" [size]="14"></svg>
+          <svg [lucideIcon]="rule.met ? icons.check : icons.unchecked" [size]="14"></svg>
           <span>{{ rule.label }}</span>
           <span class="visually-hidden">{{ rule.met ? '(atendido)' : '(pendente)' }}</span>
         </li>

@@ -212,6 +212,8 @@ describe('Autenticação', () => {
       await RouterTestingHarness.create('/auth/register');
 
       expect(router.url).toBe('/dashboard');
+      // O dashboard começa a carregar os projetos; aqui só interessa o redirecionamento.
+      http.match((request) => request.url === API_ENDPOINTS.projects.collection);
     });
   });
 });

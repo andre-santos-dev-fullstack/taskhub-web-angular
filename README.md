@@ -3,9 +3,8 @@
 Interface web da [TaskHub API — Java Edition](../README.md), construída com **Angular 22**,
 **TypeScript** e **Bootstrap 5**.
 
-> **Status:** Etapas 0 a 2 concluídas (estrutura, identidade visual, layout e autenticação JWT
-> integrada à API). Login, cadastro e sessão funcionam; dashboard, projetos, tarefas e perfil ainda
-> mostram uma página provisória.
+> **Status:** Etapas 0 a 3 concluídas (estrutura, identidade visual, layout, autenticação JWT e
+> dashboard, integrados à API). Projetos, tarefas e perfil ainda mostram uma página provisória.
 
 ## Stack
 
@@ -105,7 +104,8 @@ Componentes não escrevem cor literal. Os pares de cor foram medidos contra o WC
 | Secundária | teal `#0B766D` | ações secundárias |
 | Perigo | carmim `#BE123C` | exclusão; distinto do coral da ação principal |
 
-**Layout.** Sidebar fixa a partir de 992 px; abaixo disso vira painel deslizante (fecha ao navegar,
+**Layout.** Sidebar branca, no mesmo desenho do TaskHub Vue (item ativo em coral suave, com barra
+coral à esquerda). Fixa a partir de 992 px; abaixo disso vira painel deslizante (fecha ao navegar,
 com Esc ou tocando fora). Topbar com trilha de navegação gerada do `title` das rotas. Login e
 cadastro usam um layout próprio, com painel da marca no desktop.
 

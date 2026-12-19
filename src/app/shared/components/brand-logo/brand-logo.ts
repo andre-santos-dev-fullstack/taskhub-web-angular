@@ -1,19 +1,21 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { LucideDynamicIcon } from '@lucide/angular';
+import { ICONS } from '../../icons';
 
 /**
- * Marca do TaskHub: símbolo (check sobre quadrado coral) + nome.
- * `tone="light"` é para fundo escuro (sidebar, painel da tela de login).
+ * Marca do TaskHub, no padrão do TaskHub Vue: check duplo sobre um quadrado em degradê coral,
+ * seguido do nome. `tone="light"` é para fundo escuro ou de marca (painel da tela de login).
  */
 @Component({
   selector: 'app-brand-logo',
+  imports: [LucideDynamicIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[class.is-light]': "tone() === 'light'" },
   template: `
-    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
-      <rect width="32" height="32" rx="8" />
-      <path d="M9 16.5l4.5 4.5L23 11.5" />
-    </svg>
-    <span class="name">Task<strong>Hub</strong></span>
+    <span class="mark" aria-hidden="true">
+      <svg [lucideIcon]="icon" [size]="18" [strokeWidth]="2.5"></svg>
+    </span>
+    <span class="name">TaskHub</span>
   `,
   styles: `
     :host {
@@ -21,9 +23,6 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       align-items: center;
       gap: var(--th-space-2);
       color: var(--th-color-text);
-      font-family: var(--th-font-heading);
-      font-size: 1.15rem;
-      letter-spacing: -0.02em;
     }
 
     :host(.is-light) {
@@ -31,32 +30,31 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     }
 
     .mark {
-      width: 1.75rem;
-      height: 1.75rem;
+      display: inline-grid;
       flex-shrink: 0;
+      place-items: center;
+      width: 2rem;
+      height: 2rem;
+      border-radius: var(--th-radius);
+      background: linear-gradient(135deg, var(--th-color-brand), var(--th-color-primary));
+      color: var(--th-color-on-dark);
+    }
 
-      rect {
-        fill: var(--th-color-brand);
-      }
-
-      path {
-        fill: none;
-        stroke: var(--th-color-on-dark);
-        stroke-width: 3;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-      }
+    // No painel coral do login, o quadrado precisa de contorno para não sumir no fundo.
+    :host(.is-light) .mark {
+      box-shadow: 0 0 0 2px var(--th-color-on-dark);
     }
 
     .name {
-      font-weight: 600;
-
-      strong {
-        font-weight: 800;
-      }
+      font-family: var(--th-font-heading);
+      font-size: 1.125rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
     }
   `,
 })
 export class BrandLogo {
   readonly tone = input<'dark' | 'light'>('dark');
+
+  protected readonly icon = ICONS.brand;
 }

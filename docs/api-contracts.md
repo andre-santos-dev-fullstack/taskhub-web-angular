@@ -61,11 +61,11 @@ campo. O frontend decide pelo `status`/`code`, nunca pelo texto de `detail`.
 
 | Limitação | Consequência no frontend |
 |---|---|
-| Não há listagem global de tarefas: toda tarefa é aninhada no projeto. | A tela de tarefas filtra a partir de um projeto selecionado. O dashboard precisa consultar as tarefas projeto a projeto. |
-| Não há endpoint de estatísticas. | Os indicadores do dashboard são calculados no frontend com os `totalItems` das listagens filtradas (ex.: `?status=DONE&size=1`), sem inventar dados. |
-| Não há filtro de "atrasadas". | Atrasada = prazo antes de agora e status não encerrado. Calculável com `dueBefore=<agora>` + status `TODO` e `IN_PROGRESS`. |
+| Não há listagem global de tarefas: toda tarefa é aninhada no projeto. | A tela de tarefas filtra a partir de um projeto selecionado. O dashboard busca as tarefas projeto a projeto (até 4 projetos em paralelo). |
+| Não há endpoint de estatísticas. | O dashboard busca as listas completas (páginas de 100) de projetos e de tarefas e calcula os indicadores no frontend (`features/dashboard/dashboard-summary.ts`), sem estimar nada. |
+| Não há filtro de "atrasadas". | Atrasada = status `TODO` ou `IN_PROGRESS` com prazo antes de agora, calculado sobre as tarefas já carregadas. |
 | Não há refresh token. | Token expirado (401) encerra a sessão e leva ao login. |
 | A API não habilita CORS. | Em desenvolvimento, proxy do `ng serve`; em produção, mesmo domínio ou proxy reverso. |
 | Só o nome do perfil é editável (`PUT /auth/me`). | A tela de perfil edita apenas o nome; e-mail e senha são somente leitura. |
 
-O custo do dashboard (uma requisição por projeto e indicador) será detalhado na Etapa 3.
+**Custo do dashboard:** as páginas de `/projects` + as páginas de `/projects/{id}/tasks` de cada projeto. Com poucos projetos são poucas chamadas; cresce na proporção do número de projetos. Um endpoint de resumo na API (`GET /dashboard/summary`, por exemplo) reduziria isso a uma chamada. Contar com `totalItems` de consultas filtradas foi descartado: seriam ~6 chamadas por projeto e ainda faltariam as tarefas recentes.

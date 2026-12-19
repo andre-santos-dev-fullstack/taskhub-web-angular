@@ -1,0 +1,159 @@
+<app-page-header [heading]="greeting()" [subtitle]="subtitle()">
+  @if (summary.hasValue()) {
+    <button
+      appButton
+      type="button"
+      class="btn btn-outline-secondary"
+      [loading]="summary.isLoading()"
+      (click)="summary.reload()"
+    >
+      @if (!summary.isLoading()) {
+        <svg class="me-2" [lucideIcon]="icons.retry" [size]="16"></svg>
+      }
+      Atualizar
+    </button>
+  }
+</app-page-header>
+
+@if (errorMessage(); as message) {
+  <div class="card">
+    <app-empty-state
+      [icon]="icons.alert"
+      heading="Não foi possível carregar o resumo"
+      [message]="message"
+    >
+      <button appButton type="button" class="btn btn-primary" (click)="summary.reload()">
+        Tentar novamente
+      </button>
+    </app-empty-state>
+  </div>
+} @else if (summary.hasValue()) {
+  @let data = summary.value();
+
+  @if (data.totalProjects === 0) {
+    <div class="card">
+      <app-empty-state
+        [icon]="icons.projects"
+        heading="Nenhum projeto ainda"
+        message="Crie o primeiro projeto para organizar suas tarefas. Os indicadores aparecem aqui."
+      >
+        <a class="btn btn-primary" routerLink="/projects">Ir para projetos</a>
+      </app-empty-state>
+    </div>
+  } @else {
+    <section class="stats" aria-label="Indicadores">
+      <app-stat-card
+        label="Projetos"
+        [value]="data.totalProjects"
+        [icon]="icons.projects"
+        tone="primary"
+        [hint]="
+          plural(data.activeProjects, 'ativo', 'ativos') +
+          ' · ' +
+          plural(data.archivedProjects, 'arquivado', 'arquivados')
+        "
+      />
+      <app-stat-card
+        label="Tarefas"
+        [value]="data.totalTasks"
+        [icon]="icons.tasks"
+        tone="secondary"
+        hint="Em todos os projetos"
+      />
+      <app-stat-card
+        label="Pendentes"
+        [value]="data.pendingTasks"
+        [icon]="icons.pending"
+        tone="info"
+        hint="A fazer e em andamento"
+      />
+      <app-stat-card
+        label="Concluídas"
+        [value]="data.doneTasks"
+        [icon]="icons.success"
+        tone="success"
+        [hint]="
+          data.completionRate === null
+            ? 'Nenhuma tarefa para medir'
+            : (data.completionRate | percent: '1.0-0') + ' das tarefas não canceladas'
+        "
+      />
+      <app-stat-card
+        label="Atrasadas"
+        [value]="data.overdueTasks"
+        [icon]="icons.overdue"
+        [tone]="data.overdueTasks > 0 ? 'danger' : 'neutral'"
+        hint="Pendentes com prazo vencido"
+      />
+    </section>
+
+    <div class="lists">
+      <section class="card" aria-labelledby="recent-projects-title">
+        <div class="card-header d-flex align-items-center justify-content-between">
+          <h2 id="recent-projects-title" class="h6 mb-0">Projetos recentes</h2>
+          <a class="see-all" routerLink="/projects">
+            Ver todos <svg [lucideIcon]="icons.arrowRight" [size]="14"></svg>
+          </a>
+        </div>
+        <ul class="list-group list-group-flush">
+          @for (project of data.recentProjects; track project.id) {
+            <li class="list-group-item">
+              <div class="item-main">
+                <span class="item-title">{{ project.name }}</span>
+                <span class="item-meta"
+                  >Criado em {{ project.createdAt | date: 'dd/MM/yyyy' }}</span
+                >
+              </div>
+              <app-status-badge [value]="project.status" context="Status" />
+            </li>
+          }
+        </ul>
+      </section>
+
+      <section class="card" aria-labelledby="recent-tasks-title">
+        <div class="card-header d-flex align-items-center justify-content-between">
+          <h2 id="recent-tasks-title" class="h6 mb-0">Tarefas recentes</h2>
+          <a class="see-all" routerLink="/tasks">
+            Ver todas <svg [lucideIcon]="icons.arrowRight" [size]="14"></svg>
+          </a>
+        </div>
+        @if (data.recentTasks.length === 0) {
+          <app-empty-state
+            [icon]="icons.tasks"
+            heading="Nenhuma tarefa ainda"
+            message="As tarefas criadas nos projetos aparecem aqui."
+          />
+        } @else {
+          <ul class="list-group list-group-flush">
+            @for (task of data.recentTasks; track task.id) {
+              <li class="list-group-item">
+                <div class="item-main">
+                  <span class="item-title">{{ task.title }}</span>
+                  <span class="item-meta">
+                    {{ task.projectName }}
+                    @if (task.dueDate) {
+                      ·
+                      <span [class.text-danger]="task.overdue">
+                        <svg [lucideIcon]="icons.dueDate" [size]="12"></svg>
+                        {{ task.dueDate | date: 'dd/MM/yyyy' }}
+                        @if (task.overdue) {
+                          (atrasada)
+                        }
+                      </span>
+                    }
+                  </span>
+                </div>
+                <div class="item-badges">
+                  <app-status-badge [value]="task.priority" context="Prioridade" />
+                  <app-status-badge [value]="task.status" context="Status" />
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    </div>
+  }
+} @else {
+  <app-loading label="Calculando o resumo…" />
+}
