@@ -200,10 +200,12 @@ describe('Autenticação', () => {
   });
 
   describe('guards', () => {
-    it('sem sessão, a área autenticada leva ao login guardando o destino', async () => {
-      await RouterTestingHarness.create('/projects');
+    it('sem sessão, a área autenticada leva ao login guardando o destino com os filtros', async () => {
+      await RouterTestingHarness.create('/tasks?project=p1&status=TODO');
 
-      expect(router.url).toBe('/auth/login?returnUrl=%2Fprojects');
+      expect(router.parseUrl(router.url).queryParams['returnUrl']).toBe(
+        '/tasks?project=p1&status=TODO',
+      );
     });
 
     it('com sessão, login e cadastro levam ao dashboard', async () => {

@@ -1,10 +1,12 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
 import { ConfirmService } from './confirm.service';
 
 describe('ConfirmService', () => {
   let service: ConfirmService;
 
   beforeEach(() => {
+    TestBed.configureTestingModule({ providers: [provideRouter([{ path: '**', children: [] }])] });
     service = TestBed.inject(ConfirmService);
   });
 
@@ -31,5 +33,14 @@ describe('ConfirmService', () => {
     await expect(first).resolves.toBe(false);
     service.answer(true);
     await expect(second).resolves.toBe(true);
+  });
+
+  it('trocar de tela responde "não" à pergunta aberta: ela era sobre a tela anterior', async () => {
+    const answer = service.ask({ heading: 'Excluir tarefa?', message: 'x' });
+
+    await TestBed.inject(Router).navigateByUrl('/outra-tela');
+
+    await expect(answer).resolves.toBe(false);
+    expect(service.pending()).toBeNull();
   });
 });

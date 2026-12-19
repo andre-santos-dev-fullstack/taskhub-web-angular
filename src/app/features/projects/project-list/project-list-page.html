@@ -16,8 +16,8 @@
         type="search"
         placeholder="Buscar pelo nome…"
         autocomplete="off"
-        [value]="searchText()"
-        (input)="onSearchInput($any($event.target).value)"
+        [value]="searchBox.text()"
+        (input)="searchBox.input($any($event.target).value)"
       />
     </div>
 
@@ -61,9 +61,7 @@
         Tentar novamente
       </button>
     </app-empty-state>
-  } @else if (projects.hasValue()) {
-    @let result = projects.value();
-
+  } @else if (visiblePage(); as result) {
     @if (result.items.length === 0) {
       @if (hasFilters()) {
         <app-empty-state

@@ -13,6 +13,7 @@ import {
   TitleStrategy,
   withComponentInputBinding,
   withInMemoryScrolling,
+  withRouterConfig,
 } from '@angular/router';
 import { routes } from './app.routes';
 import { AuthService } from './core/auth/auth.service';
@@ -32,6 +33,9 @@ export const appConfig: ApplicationConfig = {
       // Parâmetros de rota (ex.: `:id`) chegam aos componentes como `input()`.
       withComponentInputBinding(),
       withInMemoryScrolling({ scrollPositionRestoration: 'top' }),
+      // Navegação cancelada (ex.: "Continuar editando" depois do voltar do navegador) devolve o
+      // histórico ao ponto certo; o padrão ('replace') sobrescreveria a entrada anterior.
+      withRouterConfig({ canceledNavigationResolution: 'computed' }),
     ),
     { provide: TitleStrategy, useClass: PageTitleStrategy },
     // Ordem: o token entra primeiro; o tratamento de erro envolve a requisição já autenticada.

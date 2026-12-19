@@ -1,17 +1,8 @@
 import { DatePipe } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  computed,
-  inject,
-  input,
-  linkedSignal,
-} from '@angular/core';
-import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Params, Router, RouterLink } from '@angular/router';
 import { LucideDynamicIcon } from '@lucide/angular';
-import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 import { asApiError } from '../../../core/http/api-error';
 import {
   Project,
@@ -29,11 +20,12 @@ import { Loading } from '../../../shared/components/loading/loading';
 import { PageHeader } from '../../../shared/components/page-header/page-header';
 import { StatusBadge } from '../../../shared/components/status-badge/status-badge';
 import { ICONS } from '../../../shared/icons';
+import { keepLastValue } from '../../../shared/utils/keep-last-value';
+import { searchBox } from '../../../shared/utils/search-box';
 import { PROJECT_STATUS } from '../../../shared/labels';
 import { ProjectActions } from '../project-actions.service';
 
 const PAGE_SIZE = 10;
-const SEARCH_DEBOUNCE_MS = 350;
 
 /** Opções de ordenação; o valor vai para a URL e para a API como `campo,direção`. */
 const SORT_OPTIONS = [
@@ -52,7 +44,8 @@ function isSortValue(value: string | undefined): value is SortValue {
 }
 
 function isProjectStatus(value: string | undefined): value is ProjectStatus {
-  return value !== undefined && value in PROJECT_STATUS;
+  // hasOwn, e não `in`: "toString" e outros nomes herdados não são status.
+  return value !== undefined && Object.hasOwn(PROJECT_STATUS, value);
 }
 
 /**
@@ -110,9 +103,6 @@ export class ProjectListPage {
     () => !!this.search()?.trim() || this.currentStatus() !== null,
   );
 
-  /** Texto da caixa de busca; acompanha a URL (ex.: "voltar"), mas pode ser editado à frente dela. */
-  protected readonly searchText = linkedSignal(() => this.search() ?? '');
-
   private readonly query = computed((): ProjectListQuery => {
     const [field, direction] = this.currentSort().split(',') as [ProjectSortField, SortDirection];
     return {
@@ -129,27 +119,17 @@ export class ProjectListPage {
     stream: ({ params }) => this.projectService.list(params),
   });
 
+  /** Página na tela: a última carregada fica, esmaecida, enquanto a próxima chega. */
+  protected readonly visiblePage = keepLastValue(this.projects);
+
   protected readonly errorMessage = computed(() => {
     const error = this.projects.error();
     return error ? asApiError(error).message : null;
   });
 
-  private readonly searchChanges = new Subject<string>();
-
-  constructor() {
-    this.searchChanges
-      .pipe(
-        debounceTime(SEARCH_DEBOUNCE_MS),
-        distinctUntilChanged(),
-        takeUntilDestroyed(inject(DestroyRef)),
-      )
-      .subscribe((term) => this.updateQuery({ search: term.trim() || null, page: null }));
-  }
-
-  protected onSearchInput(term: string): void {
-    this.searchText.set(term);
-    this.searchChanges.next(term);
-  }
+  protected readonly searchBox = searchBox(this.search, (term) =>
+    this.updateQuery({ search: term, page: null }),
+  );
 
   protected onStatusChange(status: string): void {
     this.updateQuery({ status: status || null, page: null });
@@ -164,7 +144,7 @@ export class ProjectListPage {
   }
 
   protected clearFilters(): void {
-    this.searchText.set('');
+    this.searchBox.clear();
     this.updateQuery({ search: null, status: null, page: null });
   }
 

@@ -59,7 +59,6 @@ import { DataColumn } from './data-column';
       <app-pagination
         [label]="'Páginas de ' + caption().toLowerCase()"
         [page]="page().page"
-        [size]="page().size"
         [totalItems]="page().totalItems"
         [totalPages]="page().totalPages"
         (pageChange)="pageChange.emit($event)"

@@ -2,18 +2,16 @@ import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
   computed,
   effect,
   inject,
   input,
-  linkedSignal,
   signal,
 } from '@angular/core';
-import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Params, Router, RouterLink } from '@angular/router';
 import { LucideDynamicIcon } from '@lucide/angular';
-import { Subject, debounceTime, distinctUntilChanged, firstValueFrom } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 import { asApiError } from '../../../core/http/api-error';
 import {
   isClosed,
@@ -37,10 +35,11 @@ import { Loading } from '../../../shared/components/loading/loading';
 import { PageHeader } from '../../../shared/components/page-header/page-header';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 import { ICONS } from '../../../shared/icons';
+import { keepLastValue } from '../../../shared/utils/keep-last-value';
+import { searchBox } from '../../../shared/utils/search-box';
 import { TASK_PRIORITY, TASK_STATUS } from '../../../shared/labels';
 
 const PAGE_SIZE = 10;
-const SEARCH_DEBOUNCE_MS = 350;
 
 const SORT_OPTIONS = [
   { value: 'createdAt,desc', label: 'Mais recentes' },
@@ -123,8 +122,6 @@ export class TaskListPage {
     () => !!this.search()?.trim() || !!this.currentStatus() || !!this.currentPriority(),
   );
 
-  protected readonly searchText = linkedSignal(() => this.search() ?? '');
-
   private readonly query = computed((): (TaskListQuery & { projectId: string }) | undefined => {
     const projectId = this.selectedProject()?.id;
     if (!projectId) {
@@ -147,6 +144,9 @@ export class TaskListPage {
     stream: ({ params: { projectId, ...query } }) => this.taskService.list(projectId, query),
   });
 
+  /** Página na tela: a última carregada fica, esmaecida, enquanto a próxima chega. */
+  protected readonly visiblePage = keepLastValue(this.tasks);
+
   protected readonly errorMessage = computed(() => {
     const error = this.tasks.error() ?? this.projects.error();
     return error ? asApiError(error).message : null;
@@ -158,17 +158,11 @@ export class TaskListPage {
   /** Instante de referência para "atrasada", renovado a cada carga da lista. */
   private readonly loadedAt = computed(() => (this.tasks.value() ? Date.now() : 0));
 
-  private readonly searchChanges = new Subject<string>();
+  protected readonly searchBox = searchBox(this.search, (term) =>
+    this.updateQuery({ search: term, page: null }),
+  );
 
   constructor() {
-    this.searchChanges
-      .pipe(
-        debounceTime(SEARCH_DEBOUNCE_MS),
-        distinctUntilChanged(),
-        takeUntilDestroyed(inject(DestroyRef)),
-      )
-      .subscribe((term) => this.updateQuery({ search: term.trim() || null, page: null }));
-
     // Sem projeto (ou com um que não existe mais) na URL: escolhe o primeiro ativo.
     effect(() => {
       const projects = this.projects.value();
@@ -205,11 +199,6 @@ export class TaskListPage {
     this.updateQuery({ project: projectId, page: null });
   }
 
-  protected onSearchInput(term: string): void {
-    this.searchText.set(term);
-    this.searchChanges.next(term);
-  }
-
   protected onFilterChange(name: 'status' | 'priority', value: string): void {
     this.updateQuery({ [name]: value || null, page: null });
   }
@@ -223,7 +212,7 @@ export class TaskListPage {
   }
 
   protected clearFilters(): void {
-    this.searchText.set('');
+    this.searchBox.clear();
     this.updateQuery({ search: null, status: null, priority: null, page: null });
   }
 
@@ -232,7 +221,7 @@ export class TaskListPage {
     void this.save(
       task,
       select,
-      task.status,
+      'status',
       () => this.taskService.changeStatus(task.projectId, task.id, status),
       `Tarefa movida para "${TASK_STATUS[status].label}".`,
     );
@@ -243,7 +232,7 @@ export class TaskListPage {
     void this.save(
       task,
       select,
-      task.priority,
+      'priority',
       () => this.taskService.changePriority(task.projectId, task.id, priority),
       `Prioridade alterada para ${TASK_PRIORITY[priority].label.toLowerCase()}.`,
     );
@@ -278,28 +267,46 @@ export class TaskListPage {
   }
 
   /**
-   * Aplica uma mudança da linha. Dá certo: troca a tarefa na lista pela que a API devolveu (com a
-   * urgência recalculada). Falha (ex.: 409 de transição): avisa e devolve o seletor ao valor
-   * anterior, que o Angular não redesenharia sozinho porque o dado não mudou.
+   * Aplica uma mudança da linha (PATCH de status ou prioridade).
+   *
+   * Deu certo:
+   * - a lista está carregando outra página ou filtro: não toca nela; a carga em andamento já trará
+   *   o dado novo (mexer no valor local cancelaria essa carga);
+   * - o campo alterado é o filtro ou a ordenação ativos: recarrega, porque a tarefa pode ter saído
+   *   do filtro ou mudado de posição;
+   * - senão: troca só a linha pela resposta da API (com a urgência recalculada).
+   *
+   * Falhou (ex.: 409 de transição): avisa e devolve o seletor ao valor anterior, que o Angular não
+   * redesenharia sozinho porque o dado não mudou.
    */
   private async save(
     task: Task,
     select: HTMLSelectElement,
-    previous: string,
+    field: 'status' | 'priority',
     request: () => ReturnType<TaskService['changeStatus']>,
     successMessage: string,
   ): Promise<void> {
+    const previous = task[field];
     this.markSaving(task.id, true);
     try {
       const updated = await firstValueFrom(request());
-      this.tasks.update(
-        (page) =>
-          page && {
-            ...page,
-            items: page.items.map((item) => (item.id === updated.id ? updated : item)),
-          },
-      );
       this.toast.success(successMessage);
+
+      if (this.tasks.isLoading()) {
+        return;
+      }
+      const filtered = field === 'status' ? this.currentStatus() : this.currentPriority();
+      if (filtered || this.currentSort().startsWith(`${field},`)) {
+        this.tasks.reload();
+      } else {
+        this.tasks.update(
+          (page) =>
+            page && {
+              ...page,
+              items: page.items.map((item) => (item.id === updated.id ? updated : item)),
+            },
+        );
+      }
     } catch (failure) {
       select.value = previous;
       this.toast.error(asApiError(failure).message);
@@ -321,7 +328,8 @@ export class TaskListPage {
   }
 
   private pick<K extends string>(value: string | undefined, labels: Record<K, unknown>): K | null {
-    return value !== undefined && value in labels ? (value as K) : null;
+    // hasOwn, e não `in`: "toString" e outros nomes herdados não são valores válidos.
+    return value !== undefined && Object.hasOwn(labels, value) ? (value as K) : null;
   }
 
   private updateQuery(changes: Params): void {

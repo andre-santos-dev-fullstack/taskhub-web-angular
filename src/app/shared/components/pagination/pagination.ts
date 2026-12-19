@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { plural } from '../../utils/plural';
 
 /** Item da barra: número de página ou reticências entre faixas. */
 export type PageItem = number | 'gap';
@@ -30,11 +31,7 @@ export function pageItems(current: number, total: number): PageItem[] {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <p class="summary tnum" aria-live="polite">
-      @if (totalItems() === 0) {
-        Nenhum resultado
-      } @else {
-        Mostrando {{ firstItem() }}–{{ lastItem() }} de {{ totalItems() }}
-      }
+      {{ summary() }}
     </p>
 
     @if (totalPages() > 1) {
@@ -101,17 +98,14 @@ export function pageItems(current: number, total: number): PageItem[] {
 })
 export class Pagination {
   readonly page = input.required<number>();
-  readonly size = input.required<number>();
   readonly totalItems = input.required<number>();
   readonly totalPages = input.required<number>();
   readonly label = input('Paginação');
   readonly pageChange = output<number>();
 
   protected readonly items = computed(() => pageItems(this.page(), this.totalPages()));
-  protected readonly firstItem = computed(() => (this.page() - 1) * this.size() + 1);
-  protected readonly lastItem = computed(() =>
-    Math.min(this.page() * this.size(), this.totalItems()),
-  );
+  /** Total de registros da listagem: "1 registro", "57 registros". */
+  protected readonly summary = computed(() => plural(this.totalItems(), 'registro', 'registros'));
 
   protected go(page: number): void {
     if (page >= 1 && page <= this.totalPages() && page !== this.page()) {

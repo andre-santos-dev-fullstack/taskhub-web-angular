@@ -78,4 +78,20 @@ describe('MainLayout', () => {
 
     search.remove();
   });
+
+  it('ao abrir o painel, o foco entra nele; ao fechar com Esc, volta ao botão do menu', async () => {
+    menuButton().click();
+    harness.detectChanges();
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(page.querySelector('app-sidebar .nav-item')),
+    );
+
+    // O botão do menu só aparece abaixo de 992 px; o ambiente de teste tem largura de desktop,
+    // então se confere o pedido de foco, não o foco efetivo.
+    const focus = vi.spyOn(menuButton(), 'focus');
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    harness.detectChanges();
+
+    expect(focus).toHaveBeenCalled();
+  });
 });

@@ -4,7 +4,8 @@ import { AuthStateService } from '../auth/auth-state.service';
 import { HOME_ROUTE, LOGIN_ROUTE } from '../auth/auth.service';
 
 /**
- * Área autenticada. Sem sessão válida, leva ao login guardando o destino em `returnUrl`.
+ * Área autenticada. Sem sessão válida, leva ao login guardando o destino completo em `returnUrl`,
+ * com a query string: quem abre `/tasks?project=X&status=TODO` volta para os mesmos filtros.
  *
  * `canMatch`, e não `canActivate`: a rota nem casa para quem não está logado, então o chunk do
  * layout principal não chega a ser baixado.
@@ -14,8 +15,12 @@ export const authGuard: CanMatchFn = (_route, segments: UrlSegment[]) => {
     return true;
   }
 
-  const attempted = '/' + segments.map((segment) => segment.path).join('/');
-  return inject(Router).createUrlTree([LOGIN_ROUTE], {
+  const router = inject(Router);
+  const attempted =
+    router.currentNavigation()?.extractedUrl.toString() ??
+    '/' + segments.map((segment) => segment.path).join('/');
+
+  return router.createUrlTree([LOGIN_ROUTE], {
     queryParams: attempted === '/' ? {} : { returnUrl: attempted },
   });
 };

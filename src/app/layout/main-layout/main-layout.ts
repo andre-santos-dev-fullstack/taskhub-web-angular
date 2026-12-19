@@ -30,6 +30,7 @@ const pathOf = (url: string) => url.split(/[?#]/)[0];
 })
 export class MainLayout {
   private readonly injector = inject(Injector);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly content = viewChild.required<ElementRef<HTMLElement>>('content');
 
   /** Painel lateral aberto (só tem efeito abaixo de `lg`, onde a sidebar não é fixa). */
@@ -59,10 +60,29 @@ export class MainLayout {
   }
 
   protected toggleSidebar(): void {
-    this.sidebarOpen.update((open) => !open);
+    if (this.sidebarOpen()) {
+      this.closeSidebar();
+      return;
+    }
+    this.sidebarOpen.set(true);
+    // O foco entra no painel aberto (no primeiro item do menu), para o teclado seguir por ele.
+    afterNextRender(() => this.find('app-sidebar .nav-item')?.focus(), {
+      injector: this.injector,
+    });
   }
 
   protected closeSidebar(): void {
+    if (!this.sidebarOpen()) {
+      return;
+    }
     this.sidebarOpen.set(false);
+    // Fechou com o foco dentro do painel (Esc, fundo): devolve ao botão que o abriu.
+    if (this.find('app-sidebar')?.contains(document.activeElement)) {
+      this.find('app-topbar .menu-button')?.focus();
+    }
+  }
+
+  private find(selector: string): HTMLElement | null {
+    return this.host.nativeElement.querySelector<HTMLElement>(selector);
   }
 }

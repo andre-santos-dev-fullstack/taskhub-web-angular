@@ -66,8 +66,8 @@
           type="search"
           placeholder="Buscar pelo título…"
           autocomplete="off"
-          [value]="searchText()"
-          (input)="onSearchInput($any($event.target).value)"
+          [value]="searchBox.text()"
+          (input)="searchBox.input($any($event.target).value)"
         />
       </div>
 
@@ -130,9 +130,7 @@
           Tentar novamente
         </button>
       </app-empty-state>
-    } @else if (tasks.hasValue()) {
-      @let result = tasks.value();
-
+    } @else if (visiblePage(); as result) {
       @if (result.items.length === 0) {
         @if (hasFilters()) {
           <app-empty-state

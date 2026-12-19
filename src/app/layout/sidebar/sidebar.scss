@@ -9,17 +9,25 @@
   width: var(--th-sidebar-width);
   border-right: 1px solid var(--th-color-border);
   background-color: var(--th-sidebar-bg);
+  // Fechada (abaixo de `lg`): fora da tela e também fora do Tab e do leitor de tela. A
+  // visibilidade só some depois do deslize, para a animação de saída aparecer.
+  visibility: hidden;
   transform: translateX(-100%);
-  transition: transform 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    visibility 0s linear 0.2s;
 
   @include mx.media-up(lg) {
+    visibility: visible;
     transform: none;
   }
 }
 
 :host(.is-open) {
+  visibility: visible;
   transform: none;
   box-shadow: var(--th-shadow-lg);
+  transition: transform 0.2s ease;
 
   @include mx.media-up(lg) {
     box-shadow: none;

@@ -145,6 +145,27 @@ describe('Tarefas', () => {
       expect(options).toEqual(['IN_PROGRESS', 'TODO', 'DONE', 'CANCELLED']);
     });
 
+    it('com filtro de status ativo, mudar o status recarrega a lista: a tarefa pode sair do filtro', async () => {
+      void harness.navigateByUrl('/tasks?project=p1&status=TODO');
+      (await request(byPath(API_ENDPOINTS.projects.collection))).flush(page([project('p1')]));
+      (await request(byPath(API_ENDPOINTS.tasks.collection('p1')))).flush(page([TASK]));
+      await settle();
+
+      const select = element<HTMLSelectElement>('#status-t1');
+      select.value = 'IN_PROGRESS';
+      select.dispatchEvent(new Event('change'));
+      (await request(byPath(API_ENDPOINTS.tasks.status('p1', 't1'), 'PATCH'))).flush({
+        ...TASK,
+        status: 'IN_PROGRESS',
+      });
+
+      const reload = await request(byPath(API_ENDPOINTS.tasks.collection('p1')));
+      expect(reload.request.params.get('status')).toBe('TODO');
+      reload.flush(page([]));
+      await settle();
+      expect(text()).toContain('Nenhuma tarefa encontrada');
+    });
+
     it('se a API recusar a mudança, avisa e devolve o seletor ao valor anterior', async () => {
       const error = vi.spyOn(TestBed.inject(ToastService), 'error');
       await openList();
