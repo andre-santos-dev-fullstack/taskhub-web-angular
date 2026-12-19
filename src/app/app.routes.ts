@@ -1,21 +1,24 @@
 import { Routes } from '@angular/router';
+import { authGuard, guestGuard } from './core/guards/auth.guards';
 import { NotFoundPage } from './shared/components/not-found-page/not-found-page';
 
 /**
  * Rotas de topo. Cada área usa seu layout; layouts e funcionalidades são carregados sob demanda
  * (um chunk cada), então quem abre o login não baixa a sidebar, e vice-versa.
  *
- * Previsto para a Etapa 2: as rotas de auth ganham um guard que desvia quem já está logado, e as
- * do layout principal passam a exigir autenticação.
+ * O layout principal exige sessão (authGuard); login e cadastro são só para quem não está logado
+ * (guestGuard). Os dois usam canMatch: quem não pode entrar nem baixa o chunk do layout.
  */
 export const routes: Routes = [
   {
     path: 'auth',
+    canMatch: [guestGuard],
     loadComponent: () => import('./layout/auth-layout/auth-layout').then((m) => m.AuthLayout),
     loadChildren: () => import('./features/auth/auth.routes').then((m) => m.AUTH_ROUTES),
   },
   {
     path: '',
+    canMatch: [authGuard],
     loadComponent: () => import('./layout/main-layout/main-layout').then((m) => m.MainLayout),
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },

@@ -3,9 +3,9 @@
 Interface web da [TaskHub API — Java Edition](../README.md), construída com **Angular 22**,
 **TypeScript** e **Bootstrap 5**.
 
-> **Status:** Etapas 0 e 1 concluídas (estrutura, contratos da API tipados, identidade visual e
-> layout). As telas funcionais ainda não existem; as rotas mostram uma página provisória dentro do
-> layout.
+> **Status:** Etapas 0 a 2 concluídas (estrutura, identidade visual, layout e autenticação JWT
+> integrada à API). Login, cadastro e sessão funcionam; dashboard, projetos, tarefas e perfil ainda
+> mostram uma página provisória.
 
 ## Stack
 
@@ -27,8 +27,14 @@ npm install
 npm start          # http://localhost:4200
 ```
 
-O `ng serve` encaminha `/api/*` para `http://localhost:8080` (`proxy.conf.json`). Assim o navegador
-fala com uma origem só e a API não precisa liberar CORS — ela não libera.
+O `ng serve` encaminha `/api/*` para a API (`proxy.conf.mjs`). Assim o navegador fala com uma origem
+só e a API não precisa liberar CORS — ela não libera. Se a API estiver em outra porta:
+
+```bash
+API_URL=http://localhost:8180 npm start
+```
+
+Para usar a aplicação, crie uma conta na tela de cadastro (`/auth/register`).
 
 | Comando | O que faz |
 |---|---|
@@ -55,22 +61,30 @@ src/
 ├── styles.scss        Ponto de entrada dos estilos globais
 └── app/
     ├── core/
-    │   ├── config/      Rotas da API num lugar só (api-endpoints.ts)
-    │   ├── models/      Contratos da API tipados (DTOs, enums, paginação, ProblemDetails)
-    │   └── services/    Serviços de aplicação (ex.: estratégia de título da aba)
-    ├── layout/          Casca das telas: main-layout (sidebar, topbar, footer) e auth-layout
+    │   ├── auth/          Sessão JWT: AuthService, AuthStateService, AuthApiService, storage
+    │   ├── guards/        authGuard e guestGuard
+    │   ├── interceptors/  Token Bearer e tratamento central de erros HTTP
+    │   ├── http/          ApiError: a forma única dos erros da API para as telas
+    │   ├── config/        Rotas da API num lugar só (api-endpoints.ts)
+    │   ├── models/        Contratos da API tipados (DTOs, enums, paginação, ProblemDetails)
+    │   └── services/      Serviços de aplicação (ex.: estratégia de título da aba)
+    ├── layout/          Casca das telas: main-layout (sidebar, topbar, menu do usuário) e auth-layout
     ├── shared/
-    │   ├── components/  Logo, breadcrumb, cabeçalho de página, estado vazio, toast, 404
+    │   ├── components/  Logo, botão, breadcrumb, cabeçalho de página, estado vazio, toast, 404
+    │   ├── forms/       Validadores, mensagens de erro, erros da API nos campos, campo de senha
     │   └── icons.ts     Registro dos ícones usados
     ├── features/        Uma pasta por funcionalidade, cada uma com suas rotas (lazy loading)
     │   └── auth/  dashboard/  projects/  tasks/  profile/
-    ├── app.config.ts    Providers (router, HttpClient, TitleStrategy)
-    └── app.routes.ts    Rotas de topo
+    ├── app.config.ts    Providers (router, HttpClient + interceptors, sessão, TitleStrategy)
+    └── app.routes.ts    Rotas de topo, com guards
+src/testing/          Utilitários dos testes unitários
 ```
 
-As pastas previstas para as próximas etapas (`core/auth`, `core/guards`, `core/interceptors`,
-`shared/pipes`…) são criadas quando o primeiro arquivo delas existir. Os contratos e as
-limitações encontradas na API estão em [docs/api-contracts.md](docs/api-contracts.md).
+Documentação complementar:
+
+- [docs/api-contracts.md](docs/api-contracts.md): endpoints, regras e limitações da API;
+- [docs/authentication.md](docs/authentication.md): fluxo de autenticação, erros e os riscos de
+  guardar o token no navegador.
 
 ## Identidade visual
 

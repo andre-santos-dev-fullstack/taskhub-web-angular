@@ -1,0 +1,49 @@
+<h1 class="h3 mb-1">Entrar</h1>
+<p class="text-body-secondary mb-4">Acesse seus projetos e tarefas.</p>
+
+@if (formError(); as message) {
+  <div class="alert alert-danger d-flex align-items-start gap-2" role="alert">
+    <svg class="flex-shrink-0 mt-1" [lucideIcon]="icons.alert" [size]="18"></svg>
+    <span>{{ message }}</span>
+  </div>
+}
+
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <div class="mb-3">
+    <label class="form-label" for="login-email">E-mail</label>
+    <input
+      id="login-email"
+      class="form-control"
+      type="email"
+      formControlName="email"
+      autocomplete="email"
+      [maxlength]="limits.emailMaxLength"
+      aria-describedby="login-email-error"
+    />
+    <app-field-error id="login-email-error" [control]="form.controls.email" />
+  </div>
+
+  <div class="mb-4">
+    <label class="form-label" for="login-password">Senha</label>
+    <app-password-toggle>
+      <input
+        #passwordInput
+        id="login-password"
+        class="form-control"
+        type="password"
+        formControlName="password"
+        autocomplete="current-password"
+        aria-describedby="login-password-error"
+      />
+    </app-password-toggle>
+    <app-field-error id="login-password-error" [control]="form.controls.password" />
+  </div>
+
+  <button appButton type="submit" class="btn btn-primary w-100" [loading]="submitting()">
+    {{ submitting() ? 'Entrando…' : 'Entrar' }}
+  </button>
+</form>
+
+<p class="text-center text-body-secondary mt-4 mb-0">
+  Ainda não tem conta? <a routerLink="/auth/register">Criar conta</a>
+</p>

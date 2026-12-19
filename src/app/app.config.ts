@@ -1,5 +1,10 @@
-import { provideHttpClient, withFetch } from '@angular/common/http';
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
+import {
+  ApplicationConfig,
+  inject,
+  provideAppInitializer,
+  provideBrowserGlobalErrorListeners,
+} from '@angular/core';
 import {
   provideRouter,
   TitleStrategy,
@@ -7,6 +12,9 @@ import {
   withInMemoryScrolling,
 } from '@angular/router';
 import { routes } from './app.routes';
+import { AuthService } from './core/auth/auth.service';
+import { apiErrorInterceptor } from './core/interceptors/api-error.interceptor';
+import { authTokenInterceptor } from './core/interceptors/auth-token.interceptor';
 import { PageTitleStrategy } from './core/services/page-title.strategy';
 
 export const appConfig: ApplicationConfig = {
@@ -19,7 +27,9 @@ export const appConfig: ApplicationConfig = {
       withInMemoryScrolling({ scrollPositionRestoration: 'top' }),
     ),
     { provide: TitleStrategy, useClass: PageTitleStrategy },
-    // Interceptors (token JWT e tratamento central de erros) entram na Etapa 2, via withInterceptors.
-    provideHttpClient(withFetch()),
+    // Ordem: o token entra primeiro; o tratamento de erro envolve a requisição já autenticada.
+    provideHttpClient(withFetch(), withInterceptors([authTokenInterceptor, apiErrorInterceptor])),
+    // Antes da primeira navegação, para os guards já enxergarem a sessão gravada.
+    provideAppInitializer(() => inject(AuthService).restoreSession()),
   ],
 };

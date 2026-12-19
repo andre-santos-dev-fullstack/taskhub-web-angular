@@ -1,15 +1,22 @@
 import { LucideIconData } from '@lucide/angular';
 import {
+  Check,
+  ChevronDown,
+  Circle,
+  CircleAlert,
   CircleCheck,
   CircleX,
   Compass,
   Construction,
+  Eye,
+  EyeOff,
   FolderKanban,
   IconNode,
   Inbox,
   Info,
   LayoutDashboard,
   ListTodo,
+  LogOut,
   Menu,
   UserRound,
   X,
@@ -41,6 +48,13 @@ export const ICONS = {
   empty: icon('inbox', Inbox),
   notFound: icon('compass', Compass),
   construction: icon('construction', Construction),
+  alert: icon('circle-alert', CircleAlert),
+  showPassword: icon('eye', Eye),
+  hidePassword: icon('eye-off', EyeOff),
+  check: icon('check', Check),
+  pending: icon('circle', Circle),
+  chevronDown: icon('chevron-down', ChevronDown),
+  logout: icon('log-out', LogOut),
 } as const;
 
 export type AppIcon = LucideIconData;

@@ -53,6 +53,23 @@ $soft-tones: (
   letter-spacing: 0.02em;
 }
 
+// Campo inválido depois que o usuário passou por ele: mesma aparência do `.is-invalid` do
+// Bootstrap, aplicada pelas classes que o Angular Forms já coloca (sem marcar cada campo à mão).
+.form-control.ng-invalid.ng-touched,
+.form-select.ng-invalid.ng-touched {
+  border-color: $form-invalid-border-color;
+
+  &:focus {
+    border-color: $form-invalid-border-color;
+    box-shadow: 0 0 0 $input-focus-width rgba($danger, $input-btn-focus-color-opacity);
+  }
+}
+
+// Espaço para o botão de mostrar/ocultar senha (PasswordToggle), sobreposto ao campo.
+app-password-toggle .form-control {
+  padding-right: 2.75rem;
+}
+
 // Números alinhados em colunas e indicadores.
 .tnum {
   font-variant-numeric: tabular-nums;

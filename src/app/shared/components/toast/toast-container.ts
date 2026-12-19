@@ -53,8 +53,9 @@ const KIND_ICONS: Readonly<Record<ToastKind, AppIcon>> = {
       pointer-events: none;
     }
 
+    // Cartão no canto; no celular ocupa a largura toda (menos as margens do contêiner).
     .toast {
-      width: 100%;
+      width: min(100%, 24rem);
       border: 1px solid var(--th-color-border);
       border-left-width: 4px;
       background-color: var(--th-color-surface);

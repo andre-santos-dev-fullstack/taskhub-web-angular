@@ -1,16 +1,22 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
 import { provideRouter, Router, TitleStrategy, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { App } from './app';
 import { routes } from './app.routes';
+import { startTestSession } from '../testing/auth';
 import { PageTitleStrategy } from './core/services/page-title.strategy';
 
 describe('App', () => {
   beforeEach(() => {
+    sessionStorage.clear();
     TestBed.configureTestingModule({
       imports: [App],
       providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
         provideRouter(routes, withComponentInputBinding()),
         { provide: TitleStrategy, useClass: PageTitleStrategy },
       ],
@@ -23,6 +29,7 @@ describe('App', () => {
   });
 
   it('redireciona a raiz para o dashboard, dentro do layout principal', async () => {
+    startTestSession();
     const harness = await RouterTestingHarness.create('/');
     const page = harness.routeNativeElement!;
 
@@ -33,6 +40,7 @@ describe('App', () => {
   });
 
   it('marca o item de menu da rota ativa e monta a trilha de navegação', async () => {
+    startTestSession();
     const harness = await RouterTestingHarness.create('/projects');
     const page = harness.routeNativeElement!;
 
@@ -52,9 +60,16 @@ describe('App', () => {
     expect(page.querySelector('.brand-panel')).not.toBeNull();
   });
 
-  it('mostra a página 404 para rota desconhecida', async () => {
+  it('mostra a página 404 para rota desconhecida, com sessão', async () => {
+    startTestSession();
     const harness = await RouterTestingHarness.create('/nao-existe');
 
     expect(harness.routeNativeElement?.textContent).toContain('Página não encontrada');
+  });
+
+  it('sem sessão, qualquer rota da área autenticada leva ao login', async () => {
+    await RouterTestingHarness.create('/nao-existe');
+
+    expect(TestBed.inject(Router).url).toBe('/auth/login?returnUrl=%2Fnao-existe');
   });
 });

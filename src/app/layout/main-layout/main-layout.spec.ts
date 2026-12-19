@@ -1,7 +1,10 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../app.routes';
+import { startTestSession } from '../../../testing/auth';
 
 describe('MainLayout', () => {
   let harness: RouterTestingHarness;
@@ -11,9 +14,15 @@ describe('MainLayout', () => {
   const menuButton = () => page.querySelector<HTMLButtonElement>('app-topbar .menu-button')!;
 
   beforeEach(async () => {
+    sessionStorage.clear();
     TestBed.configureTestingModule({
-      providers: [provideRouter(routes, withComponentInputBinding())],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter(routes, withComponentInputBinding()),
+      ],
     });
+    startTestSession();
     harness = await RouterTestingHarness.create('/dashboard');
     page = harness.routeNativeElement!;
   });

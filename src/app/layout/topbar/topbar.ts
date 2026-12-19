@@ -1,16 +1,13 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { LucideDynamicIcon } from '@lucide/angular';
-import { ICONS } from '../../shared/icons';
 import { Breadcrumb } from '../../shared/components/breadcrumb/breadcrumb';
+import { ICONS } from '../../shared/icons';
+import { UserMenu } from '../user-menu/user-menu';
 
-/**
- * Barra superior: botão do menu (abaixo de `lg`), trilha de navegação e acesso ao perfil.
- * Na Etapa 2 o atalho do perfil dá lugar ao menu do usuário autenticado, com "Sair".
- */
+/** Barra superior: botão do menu (abaixo de `lg`), trilha de navegação e menu do usuário. */
 @Component({
   selector: 'app-topbar',
-  imports: [RouterLink, LucideDynamicIcon, Breadcrumb],
+  imports: [LucideDynamicIcon, Breadcrumb, UserMenu],
   templateUrl: './topbar.html',
   styleUrl: './topbar.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

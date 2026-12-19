@@ -1,0 +1,42 @@
+@if (user(); as currentUser) {
+  <button
+    type="button"
+    class="trigger"
+    aria-controls="user-menu-panel"
+    [attr.aria-expanded]="open()"
+    (click)="toggle()"
+  >
+    <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+    <span class="trigger-name">{{ currentUser.name }}</span>
+    <svg class="chevron" [lucideIcon]="icons.chevronDown" [size]="16"></svg>
+    <span class="visually-hidden">Menu do usuário</span>
+  </button>
+
+  @if (open()) {
+    <div id="user-menu-panel" class="panel">
+      <div class="identity">
+        <strong>{{ currentUser.name }}</strong>
+        <span>{{ currentUser.email }}</span>
+        @if (currentUser.role === 'ADMIN') {
+          <span class="badge rounded-pill badge-soft-secondary align-self-start mt-1">
+            Administrador
+          </span>
+        }
+      </div>
+      <ul class="actions">
+        <li>
+          <a routerLink="/profile" class="action" (click)="close()">
+            <svg [lucideIcon]="icons.profile" [size]="16"></svg>
+            Meu perfil
+          </a>
+        </li>
+        <li>
+          <button type="button" class="action" (click)="logout()">
+            <svg [lucideIcon]="icons.logout" [size]="16"></svg>
+            Sair
+          </button>
+        </li>
+      </ul>
+    </div>
+  }
+}
